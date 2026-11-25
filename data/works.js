@@ -12,9 +12,9 @@ const pad=(n,l=2)=>String(n).padStart(l,'0');
 
 const DIR={echo:'feise',nba:'nba',personal:'personal',kaleido:'kaleido'};
 const F=(k,n)=>`assets/${DIR[k]}/${DIR[k]}_${pad(n)}`+EXT;
-const ORDER=['echo','nba','personal','kaleido'];
+const ORDER=['kaleido','echo','nba','personal'];
 const WORKS={
-  echo:{no:'001',cn:'绯色回响',en:'ECHOCALYPSE',acc:'#E8383D',rgb:'232,56,61',layout:'grid',thumbs:[1,4,5],
+  echo:{no:'002',cn:'绯色回响',en:'ECHOCALYPSE',acc:'#E8383D',rgb:'232,56,61',layout:'grid',thumbs:[1,4,5],
     desc:'二次元卡牌 RPG。负责活动界面、各类型系统界面与多语言制作。在统一的工业灰白框架里，用每个卡池 / 活动的主题色去驱动氛围，保持信息层级稳定的同时让每期内容都有辨识度。项目上线后稳居日本 iOS 畅销榜及免费榜前列。',
     meta:[['COMPANY','游族网络'],['PERIOD','2021 — 2023'],['GENRE','二次元卡牌 RPG'],['ORIENTATION','横版 · 16:9'],['RESPONSIBILITY','招募 / 活动 / 编队 / 基础功能 / 一级功能 / 通用规范 / 多语言',1]],
     groups:[
@@ -25,7 +25,7 @@ const WORKS={
     {cn:'一级功能设计',en:'CORE FEATURE',desc:'玩法向的一级功能：小游戏、产出建筑、对决匹配与多编队挑战。',items:[[13,'圣纳推演 · 小游戏'],[14,'加工室 · 异质探索'],[15,'对决匹配 · VS'],[16,'雾境梦魇 · 多编队']]},
     {cn:'通用规范设计',en:'UI GUIDELINE',desc:'通用弹窗、结算与获取途径的组件规范，保证全项目的一致性与可复用。',items:[[17,'组织关系 · 弹窗'],[18,'星图升级 · 结算'],[19,'产出途径 · 弹窗'],[20,'加速收集 · 弹窗']]},
   ]},
-  nba:{no:'002',cn:'NBA 王朝崛起',en:'NBA · DYNASTY',acc:'#1D57C9',rgb:'29,87,201',layout:'phones',thumbs:[1,6,10],portrait:1,
+  nba:{no:'003',cn:'NBA 王朝崛起',en:'NBA · DYNASTY',acc:'#1D57C9',rgb:'29,87,201',layout:'phones',thumbs:[1,6,10],portrait:1,
     desc:'体育竞技题材竖版手游。负责各类型 UI 界面设计：贯穿常规赛—季后赛—总决赛的大型 PVP 赛季功能、选秀玩法、商业化活动，以及港澳台版本的多语言制作。视觉上以 NBA 红蓝为骨架，用金色做荣誉层级。',
     meta:[['COMPANY','天抒网络'],['PERIOD','2024 — 2026'],['GENRE','体育竞技 · 经营'],['ORIENTATION','竖版 · 9:16'],['RESPONSIBILITY','赛季 PVP / 选秀功能 / 商业活动 / 系统功能 / 港澳台多语言',1]],
     groups:[
@@ -33,14 +33,14 @@ const WORKS={
     {cn:'选秀功能',en:'DRAFT LOTTERY',desc:'报名 → 顺位抽签 → 顺位展示 → 选秀结束，用乐透机作为贯穿全流程的视觉符号。',items:[[6,'选秀报名'],[7,'选秀顺位'],[8,'顺位抽签'],[9,'本轮选秀结束']]},
     {cn:'商业活动',en:'COMMERCIAL EVENT',desc:'冲刺类与成长礼包类商业活动，同框架下用色相区分活动类型。',items:[[10,'风格冲刺'],[11,'冲刺排名'],[12,'时空对决'],[13,'巨星征途 · 蓝'],[14,'巨星征途 · 金']]},
   ]},
-  personal:{no:'003',cn:'个人作品集',en:'PERSONAL WORKS',acc:'#B8892E',rgb:'184,137,46',layout:'grid',thumbs:[1,4,5],
+  personal:{no:'004',cn:'个人作品集',en:'PERSONAL WORKS',acc:'#B8892E',rgb:'184,137,46',layout:'grid',thumbs:[1,4,5],
     desc:'项目之外的风格练习：复古 JRPG 的古典装饰框体与像素场景 HUD，以及写实体育竞技的高对比主界面。用不同题材去拓宽视觉语言的边界。',
     meta:[['TYPE','个人风格练习'],['STYLE','复古 JRPG / 写实体育'],['ORIENTATION','横版'],['FILES','05'],['CONTENT','角色界面 / 场景 HUD / 道具弹窗 / 兑换弹窗 / 足球主界面',1]],
     groups:[
     {cn:'复古 JRPG',en:'RETRO JRPG',desc:'古典装饰框体 + 暖调羊皮纸质感，像素场景与精致 UI 叠合的 HD-2D 方向练习。',items:[[1,'角色详情'],[2,'场景 HUD'],[3,'道具弹窗 · 捍卫之证'],[4,'兑换弹窗']]},
     {cn:'写实体育竞技',en:'REALISTIC SPORTS',desc:'足球题材主界面，橙黑高对比与斜切块面，强调速度与冲击感。',items:[[5,'足球 · 主界面']]},
   ]},
-  kaleido:{no:'004',cn:'Chasing Kaleido',en:'K · PROJECT',acc:'#D8387F',rgb:'216,56,127',layout:'grid',thumbs:[1,1,1],
+  kaleido:{no:'001',cn:'Chasing Kaleido',en:'K · PROJECT',acc:'#D8387F',rgb:'216,56,127',layout:'grid',thumbs:[1,1,1],
     desc:'上海腾讯子公司腾娱互动 K 项目组《Chasing Kaleido》界面设计。当前收录累计招募奖励弹窗：达成 300 抽后可自选一名 S 级角色。白色票据面板叠在虚化场景之上，玫红统一承担进度、选中态与确认动作。',
     meta:[['COMPANY','上海腾讯子公司腾娱互动'],['PERIOD','2026.04 — NOW'],['GENRE','二次元 · 角色收集'],['ORIENTATION','横版 · 16:9'],['CONTENT','累计招募奖励 / 自选 S 级角色弹窗',1]],
     groups:[
