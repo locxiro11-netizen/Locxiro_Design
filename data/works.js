@@ -10,9 +10,9 @@
 const EXT='.webp';                       /* 图片后缀 */
 const pad=(n,l=2)=>String(n).padStart(l,'0');
 
-const DIR={echo:'feise',nba:'nba',personal:'personal'};
+const DIR={echo:'feise',nba:'nba',personal:'personal',kaleido:'kaleido'};
 const F=(k,n)=>`assets/${DIR[k]}/${DIR[k]}_${pad(n)}`+EXT;
-const ORDER=['echo','nba','personal'];
+const ORDER=['echo','nba','personal','kaleido'];
 const WORKS={
   echo:{no:'001',cn:'绯色回响',en:'ECHOCALYPSE',acc:'#E8383D',rgb:'232,56,61',layout:'grid',thumbs:[1,4,5],
     desc:'二次元卡牌 RPG。负责活动界面、各类型系统界面与多语言制作。在统一的工业灰白框架里，用每个卡池 / 活动的主题色去驱动氛围，保持信息层级稳定的同时让每期内容都有辨识度。项目上线后稳居日本 iOS 畅销榜及免费榜前列。',
@@ -39,9 +39,15 @@ const WORKS={
     groups:[
     {cn:'复古 JRPG',en:'RETRO JRPG',desc:'古典装饰框体 + 暖调羊皮纸质感，像素场景与精致 UI 叠合的 HD-2D 方向练习。',items:[[1,'角色详情'],[2,'场景 HUD'],[3,'道具弹窗 · 捍卫之证'],[4,'兑换弹窗']]},
     {cn:'写实体育竞技',en:'REALISTIC SPORTS',desc:'足球题材主界面，橙黑高对比与斜切块面，强调速度与冲击感。',items:[[5,'足球 · 主界面']]},
+  ]},
+  kaleido:{no:'004',cn:'Chasing Kaleido',en:'K · PROJECT',acc:'#D8387F',rgb:'216,56,127',layout:'grid',thumbs:[1,1,1],
+    desc:'上海腾讯子公司腾娱互动 K 项目组《Chasing Kaleido》界面设计。当前收录累计招募奖励弹窗：达成 300 抽后可自选一名 S 级角色。白色票据面板叠在虚化场景之上，玫红统一承担进度、选中态与确认动作。',
+    meta:[['COMPANY','上海腾讯子公司腾娱互动'],['PERIOD','2026.04 — NOW'],['GENRE','二次元 · 角色收集'],['ORIENTATION','横版 · 16:9'],['CONTENT','累计招募奖励 / 自选 S 级角色弹窗',1]],
+    groups:[
+    {cn:'招募奖励',en:'RECRUIT REWARD',desc:'累计招募达成后的自选角色界面：已拥有标记、当前选中态、300 / 300 进度与领取按钮，在同一层级里完成确认闭环。',items:[[1,'自选 S 级角色 · 领取弹窗']]},
   ]}
 };
 
-const SUB={echo:'游族网络 · 2021 — 2023',nba:'天抒网络 · 2024 — 2026',personal:'复古 JRPG / 写实体育'};
+const SUB={echo:'游族网络 · 2021 — 2023',nba:'天抒网络 · 2024 — 2026',personal:'复古 JRPG / 写实体育',kaleido:'上海腾讯子公司腾娱互动 · 2026.04 — NOW'};
 window.WDIR=DIR;window.WORDER=ORDER;window.WF=F;window.WORKS=WORKS;window.WSUB=SUB;window.WEXT=EXT;
 })();

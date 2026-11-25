@@ -826,7 +826,7 @@ a{color:inherit;text-decoration:none}
   .ghud-m .gi-t{display:flex;align-items:baseline;gap:12px;margin-top:8px}
   .ghud-m .gi-t h1{font:900 27px/1.15 var(--f-cn);letter-spacing:.06em}
   .ghud-m .gi-t em{font:800 9.5px var(--f-h);font-style:normal;letter-spacing:.26em;color:var(--acc)}
-  .ghud-m .gi-ab{margin-top:9px;font:500 13px/1.75 var(--f-cn);color:#3d3b38;text-shadow:0 0 16px rgba(244,240,234,.9)}
+  .ghud-m .gi-ab{margin-top:9px;padding-right:72px;font:500 13px/1.75 var(--f-cn);color:#3d3b38;text-shadow:0 0 16px rgba(244,240,234,.9)}
   .ghud-m .gi-s{margin-top:11px;display:flex;align-items:center;gap:9px;font:600 9.5px var(--f-h);letter-spacing:.16em;color:#6f6c66}
   .ghud-m .gi-s i{width:1px;height:20px;background:var(--ink);position:relative;overflow:hidden}
   .ghud-m .gi-s i::after{content:"";position:absolute;left:0;top:-30%;width:1px;height:30%;background:var(--acc);animation:gidrop 1.6s var(--ease) infinite}
@@ -1049,7 +1049,7 @@ body.mv .cur,body.mv .cur-r{opacity:1}
     <button class="g-btn" id="enter"><i></i><span>启动档案</span><em>BOOT ARCHIVE</em></button>
     <p class="g-hint">CLICK · SCROLL · PRESS ENTER</p>
   </div>
-  <div class="g-bot"><span>PROFILE → FILE CABINET → 绯色回响 / NBA / 个人作品</span><span>39 FILES · SEALED</span></div>
+  <div class="g-bot"><span id="gBotList">PROFILE → FILE CABINET → 绯色回响 / NBA 王朝崛起 / 个人作品集 / Chasing Kaleido</span><span id="gBotN">40 FILES · SEALED</span></div>
 </section>
 
 <div id="shutter"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i><i style="--k:5"></i><i style="--k:6"></i><i style="--k:7"></i><p id="shTxt">ACCESS GRANTED</p></div>
@@ -1147,9 +1147,9 @@ body.mv .cur,body.mv .cur-r{opacity:1}
       <div class="ci-row"><b id="ciTitle">绯色回响</b><span class="ci-ref">REFERENCE AREA <em id="ciMeta"></em></span></div>
       <button class="ci-acc" id="ciAcc">ACCESS FILE<i>→</i></button>
     </div>
-    <div class="abs csel ai" style="--d:.5s"><p>ARCHIVE / SELECT</p><div><b id="cselN">01</b><span>/ 03</span></div></div>
+    <div class="abs csel ai" style="--d:.5s"><p>ARCHIVE / SELECT</p><div><b id="cselN">01</b><span id="cselT">/ 04</span></div></div>
     <div class="abs cruler ai" style="--d:.55s"><button id="cUp">↑</button><div class="rlw"><i class="rl" id="rl"></i></div><button id="cDn">↓</button></div>
-    <div class="abs ccol ai" style="--d:.6s"><button id="cPrev">←</button><div><p id="ccK">COLUMN 02 / 03</p><b id="ccT">NBA 王朝崛起</b></div><button id="cNext" class="hot">→</button></div>
+    <div class="abs ccol ai" style="--d:.6s"><button id="cPrev">←</button><div><p id="ccK">COLUMN 02 / 04</p><b id="ccT">NBA 王朝崛起</b></div><button id="cNext" class="hot">→</button></div>
     <div class="dtl" id="dtl">
       <button class="abs d-back dl pe" id="dBack" style="--d:.5s"><i>←</i>ARCHIVE OVERVIEW<kbd>ESC</kbd></button>
       <div class="abs d-no dl" style="--d:.6s"><b id="dNo">NO.001</b><span>INTERNAL DATABASE</span></div>
@@ -1197,7 +1197,7 @@ body.mv .cur,body.mv .cur-r{opacity:1}
   <canvas id="tkcv"></canvas>
   <div class="stage">
     <div class="abs brand tk-i" style="--d:.2s"><h1>LIU TIANYI</h1><p>GAME INTERFACE DESIGNER</p><h2>ARCHIVE<b>OS</b></h2></div>
-    <div class="abs tk-top tk-i" style="--d:.3s"><span>END OF ARCHIVE</span><span>FILES <b>39</b> / 39</span><span>LOOP <b>∞</b></span></div>
+    <div class="abs tk-top tk-i" style="--d:.3s"><span>END OF ARCHIVE</span><span id="tkFiles">FILES <b>40</b> / 40</span><span>LOOP <b>∞</b></span></div>
     <p class="abs tk-k tk-i" style="--d:1.1s"><i></i>LTY ARCHIVE · ALL FILES READ · SESSION COMPLETE<i></i></p>
     <div class="abs tk-l tk-i" style="--d:1s"><span class="js-tk1">// THANKS FOR</span><span class="js-tk2">WATCHING -&gt;</span></div>
     <div class="abs tk-logo"><svg viewBox="0 0 160 160"><defs>
@@ -1209,7 +1209,7 @@ body.mv .cur,body.mv .cur-r{opacity:1}
       <path class="lp" d="M80 80 C 64 46, 20 48, 20 80 C 20 112, 64 114, 80 80 C 96 46, 140 48, 140 80 C 140 112, 96 114, 80 80 Z" stroke="url(#tkg)" stroke-width="10"/>
       <rect class="ld" x="103" y="74" width="12" height="12" fill="var(--acc)"/>
       <path class="ld" d="M40 78 h8 v-8 h4 v8 h8 v4 h-8 v8 h-4 v-8 h-8z" fill="#3a3732"/></svg></div>
-    <div class="abs tk-r tk-i" style="--d:1.4s">THREE ARCHIVES. THIRTY-NINE FILES.<br>A JOURNEY THROUGH INTERFACES —<br>THANK YOU FOR YOUR TIME.</div>
+    <div class="abs tk-r tk-i" id="tkR" style="--d:1.4s">FOUR ARCHIVES. 40 FILES.<br>A JOURNEY THROUGH INTERFACES —<br>THANK YOU FOR YOUR TIME.</div>
     <p class="abs tk-th tk-i" style="--d:1.7s"><i></i>感谢您的观看 · 期待与您共事<i></i></p>
     <div class="abs tk-ct tk-i" style="--d:1.85s"><div>OPERATOR<b>刘天翼 · LIU TIANYI</b></div><div>ROLE<b>高级游戏UI设计师</b></div><div class="pe">CONTACT<b><a href="tel:13262651128">TEL 132 6265 1128</a></b></div></div>
     <div class="abs tk-b tk-i" style="--d:2.1s"><button class="pe hot" data-tk="replay"><i></i>REPLAY<span>重新浏览</span></button><button class="pe" data-tk="cab">▦ ARCHIVE<span>档案柜</span></button><button class="pe" data-tk="cover">RESUME ↗<span>返回简历</span></button></div>
@@ -1227,7 +1227,7 @@ body.mv .cur,body.mv .cur-r{opacity:1}
   <div class="am-f" id="aF"><button class="on" data-f="all">全部档案</button><button data-f="proj">商业项目</button><button data-f="self">个人作品</button></div>
   <div class="am-h"><span>FILE / 档案</span><span></span><span>COMPANY / 来源</span><span>ACCESS</span><span></span></div>
   <div id="aList"></div><div class="am-e" id="aEmpty">没有匹配的档案</div>
-  <div class="am-b"><span id="aCnt">03 RECORDS FOUND</span><span>INTERNAL DATABASE &nbsp;<b>●</b>&nbsp; CONNECTED</span></div>
+  <div class="am-b"><span id="aCnt">04 RECORDS FOUND</span><span>INTERNAL DATABASE &nbsp;<b>●</b>&nbsp; CONNECTED</span></div>
 </div></div>
 <!-- LIGHTBOX -->
 <div id="vw">
@@ -1253,7 +1253,7 @@ body.mv .cur,body.mv .cur-r{opacity:1}
 
 <div class="cur"></div><div class="cur-r" data-t="VIEW"></div>
 <div class="grain"></div>
-<i class="vtag">LTY ARCHIVE OS · v27 · 2026.11.03</i>
+<i class="vtag">LTY ARCHIVE OS · v28 · 2026.11.25</i>
 
 <script src="data/works.js"></script>
 <script src="data/resume.js"></script>
@@ -1268,6 +1268,22 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
 /* ================= DATA ================= */
 const DIR=window.WDIR,ORDER=window.WORDER,DATA=window.WORKS,F=window.WF;
 const LB={};ORDER.forEach(k=>{LB[k]=[];DATA[k].groups.forEach(g=>g.items.forEach(([id,cap])=>LB[k].push({src:F(k,id),cap,grp:g.cn})));DATA[k].count=LB[k].length});
+/* 全部数量由数据推导：以后增删档案 / 作品，下面这些文案会自动跟着变 */
+const NARCH=ORDER.length,TOTPAD=pad(NARCH),TOTAL=ORDER.reduce((s,k)=>s+DATA[k].count,0);
+const RING=(()=>{const o=[0];for(let d=1;d<NARCH;d++)o.push(d,-d);return o})();
+const SHORT={echo:'ECHO',nba:'NBA',personal:'SELF',kaleido:'KALEIDO'};
+const NW=['ZERO','ONE','TWO','THREE','FOUR','FIVE','SIX','SEVEN','EIGHT','NINE'];
+const tagOf=k=>SHORT[k]||String(DATA[k].en||k).replace(/[^A-Za-z0-9]/g,'').slice(0,6).toUpperCase();
+(function initLabels(){
+  const set=(sel,txt)=>{const e=document.querySelector(sel);if(e)e.innerHTML=txt};
+  set('#gBotList','PROFILE → FILE CABINET → '+ORDER.map(k=>DATA[k].cn).join(' / '));
+  set('#gBotN',TOTAL+' FILES · SEALED');
+  set('#cselT','/ '+TOTPAD);
+  set('#ccK','COLUMN 02 / '+TOTPAD);
+  set('#aCnt',TOTPAD+' RECORDS FOUND');
+  set('#tkFiles','FILES <b>'+TOTAL+'</b> / '+TOTAL);
+  set('#tkR',(NW[NARCH]||NARCH)+' ARCHIVES. '+TOTAL+' FILES.<br>A JOURNEY THROUGH INTERFACES —<br>THANK YOU FOR YOUR TIME.');
+})();
 
 /* ================= UTIL ================= */
 let AU=null,audioOn=false;
@@ -1295,7 +1311,9 @@ clock();setInterval(clock,1000);
   setTimeout(()=>loaded=urls.length,12000);
   const ticks=$('#ldTicks');for(let i=0;i<=50;i++)ticks.appendChild(document.createElement('span'));const tk=[...ticks.children];
   const nums=$$('#loader .n'),fill=$('#ldFill'),log=$('#ldLog');
-  const LOG=[[0,'> INIT LTY ARCHIVE OS'],[10,'> MOUNT /PROFILE ............ <b>OK</b>'],[26,'> SEAL /ECHOCALYPSE ......... <b>20 FILES</b>'],[50,'> SEAL /NBA_DYNASTY ......... <b>14 FILES</b>'],[70,'> SEAL /PERSONAL ............ <b>05 FILES</b>'],[88,'> BUILD FILE CABINET ........ <b>OK</b>'],[100,'> READY_']];
+  const LOG=[[0,'> INIT LTY ARCHIVE OS'],[10,'> MOUNT /PROFILE ............ <b>OK</b>'],
+    ...ORDER.map((k,i)=>[20+i*(58/NARCH),'> SEAL /'+String(DATA[k].en).replace(/[^A-Z0-9]+/g,'_').toUpperCase()+' ......... <b>'+pad(DATA[k].count)+' FILES</b>']),
+    [88,'> BUILD FILE CABINET ........ <b>OK</b>'],[100,'> READY_']];
   let li=0,shown=0,done=false;
   (function tick(){
     const target=Math.min(loaded/urls.length,Math.min(1,(performance.now()-t0)/MIN))*100;
@@ -1372,7 +1390,7 @@ function introRun(onReveal){
       x.strokeStyle='rgba(20,20,20,.55)';x.lineWidth=1.5;sp(-4);x.font=`900 ${Math.round(H*.56)}px ${FH}`;x.strokeText('ARCHIVE',-W*.05-(t-C)*W*.12,H*.78);sp(0);
       /* linear decoration panels (replaces image strips) */
       const sk=H*.36,w=W*.2,ink='rgba(20,20,20,',m=Math.min(W,H)/900;
-      [[.2,0],[.46,.07],[.72,.14]].forEach(([cx,dl],i)=>{const p=oc((t-C-.05-dl)/.4);if(p<=0)return;const xc=lerp(W+sk+w,W*cx,p),q=oc((t-C-.12-dl)/.5);
+      ORDER.map((k,i)=>[.15+i*(.7/Math.max(1,NARCH-1)),i*.04]).forEach(([cx,dl],i)=>{const p=oc((t-C-.05-dl)/.4);if(p<=0)return;const Dp=DATA[ORDER[i]];const xc=lerp(W+sk+w,W*cx,p),q=oc((t-C-.12-dl)/.5);
         x.save();poly([xc,0],[xc+w,0],[xc+w-sk,H],[xc-sk,H]);x.clip();
         x.fillStyle=i===1?IC.ink:IC.or;x.fillRect(0,0,W,H);
         const fg=i===1?'rgba(236,234,229,':ink,ac=i===1?IC.or:IC.ink;
@@ -1392,7 +1410,7 @@ function introRun(onReveal){
         /* corner brackets + labels */
         const lx=xc+w*.12-sk*.12,ly=H*.12,b=18*m+6;x.strokeStyle=fg+'.9)';x.lineWidth=1.5;x.beginPath();x.moveTo(lx,ly+b);x.lineTo(lx,ly);x.lineTo(lx+b,ly);x.stroke();
         const bx=xc+w*.82-sk*.88,by=H*.88;x.beginPath();x.moveTo(bx,by-b);x.lineTo(bx,by);x.lineTo(bx-b,by);x.stroke();
-        x.fillStyle=fg+'.85)';sp(2);x.font=`600 ${Math.round(9*m+3)}px Consolas,monospace`;x.fillText(['NO.001 / ECHO','NO.002 / NBA','NO.003 / SELF'][i],lx+b+6,ly+4);x.fillText(['20 FILES','14 FILES','05 FILES'][i],bx-sk*.0-120*m,by-6);sp(0);
+        x.fillStyle=fg+'.85)';sp(2);x.font=`600 ${Math.round(9*m+3)}px Consolas,monospace`;x.fillText('NO.'+Dp.no+' / '+tagOf(ORDER[i]),lx+b+6,ly+4);x.fillText(pad(Dp.count)+' FILES',bx-sk*.0-120*m,by-6);sp(0);
         /* barcode */
         for(let k=0;k<22;k++){x.fillRect(lx+k*4,ly+b+14,(k%3)?1:2,10*m+4)}
         x.restore();x.strokeStyle=IC.ink;x.lineWidth=1;poly([xc,0],[xc+w,0],[xc+w-sk,H],[xc-sk,H]);x.stroke()});
@@ -1519,11 +1537,11 @@ const BW=.075,RP=.34,FL=2.6,FT=.32,FHt=2.53,XS=9,RS=4,PER=120,NEAR=.8,FOC=2050,C
 const YAW0=.68,PIT0=.5,DIST0=20,OFFX=2.6,OFFY=1.15,TOPC=3.55,TOPP=2.85,HIDB=-FHt-.9,FG=[238,234,227];
 const YAW1=1.36,PIT1=.14,DIST1=FOC*FL/575,RISE=1.95;
 const SUB=window.WSUB;
-const CAT={echo:'二次元卡牌 RPG',nba:'体育竞技 · 竖版',personal:'个人风格练习'};
+const CAT={echo:'二次元卡牌 RPG',nba:'体育竞技 · 竖版',personal:'个人风格练习',kaleido:'二次元 · 角色收集'};
 const cab={n:0,t:0,rip:9,hov:null,ext:null,et:0,rot:0,run:false,lw:0,smx:0,smy:0,hits:[],pt:[],k:1,ex:0,ey:0,s:1,ox:0,oy:0,VL:0,VT:0,VR:1600,VB:900,A:[0,0,0],T:[0,0,0],dist:DIST0,Z:new Map()};
 cab.cv=$('#cabcv');cab.ctx=cab.cv.getContext('2d');
 const IMG={};ORDER.forEach(k=>IMG[k]=DATA[k].thumbs.map(n=>{const i=new Image();i.src=F(k,n);return i}));
-const mod=(a,b)=>((a%b)+b)%b,archOf=k=>ORDER[mod(k,3)],fX=k=>k*XS,fY=k=>k*RS*RP;
+const mod=(a,b)=>((a%b)+b)%b,archOf=k=>ORDER[mod(k,NARCH)],fX=k=>k*XS,fY=k=>k*RS*RP;
 const eo=x=>1-Math.pow(1-Math.max(0,Math.min(1,x)),3);
 function hsh(a,b){let h=(Math.imul(a|0,374761393)+Math.imul(b|0,668265263))|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296}
 const RC=new Map();
@@ -1716,17 +1734,17 @@ function cabUI(){
   $('#cabinet').style.setProperty('--fc',D.acc);
   scramble($('#ciNoN'),D.no);scramble($('#ciTitle'),D.cn);
   $('#ciCat').textContent=CAT[a];$('#ciMeta').textContent=` · ${pad(D.count)} FILES · ${SUB[a]}`;
-  $('#cselN').textContent=pad(mod(cab.n,3)+1);$('#ccK').textContent=`COLUMN ${pad(mod(cab.n+1,3)+1)} / 03`;$('#ccT').textContent=nx.cn;
-  $('#loopN').textContent=pad(Math.floor(Math.abs(cab.n)/3)%99+1);
+  $('#cselN').textContent=pad(mod(cab.n,NARCH)+1);$('#ccK').textContent=`COLUMN ${pad(mod(cab.n+1,NARCH)+1)} / ${TOTPAD}`;$('#ccT').textContent=nx.cn;
+  $('#loopN').textContent=pad(Math.floor(Math.abs(cab.n)/NARCH)%99+1);
 }
 let swT=0;
 function go(d){if(busy||!d||cab.ext!==null||aidx.on)return;cab.n+=d;cab.T=camTarget(cab.n);cab.rip=0;cab.hov=null;
   const ci=$('.cinfo');ci.classList.add('sw');const a=archOf(cab.n),D=DATA[a];
-  scramble($('#ciNoN'),D.no);$('#cselN').textContent=pad(mod(cab.n,3)+1);
+  scramble($('#ciNoN'),D.no);$('#cselN').textContent=pad(mod(cab.n,NARCH)+1);
   clearTimeout(swT);swT=setTimeout(()=>{ci.classList.remove('sw');cabUI()},520);beep(d>0?1100:800,.05,.03)}
 function onCabinet(){
   cabSize();buildTex();
-  if(fileKey&&archOf(cab.n)!==fileKey){for(const d of [1,-1,2,-2])if(archOf(cab.n+d)===fileKey){cab.n+=d;break}}
+  if(fileKey&&archOf(cab.n)!==fileKey){for(const d of RING)if(archOf(cab.n+d)===fileKey){cab.n+=d;break}}
   cab.ext=null;cab.hov=null;cab.Z.clear();cab.et=0;cab.rot=0;cab.detail=false;dt.open=false;dt.busy=false;$('#cabinet').classList.remove('exting','detail');$('#dtl').classList.remove('on','out');$('.cinfo').classList.remove('sw');
   cab.T=camTarget(cab.n);cab.A=[cab.T[0]-4,cab.T[1]-1,cab.T[2]+1.5];cab.dist=DIST0+3;cab.rip=-.25;cab.xp=0;cab.xk=undefined;
   cabUI();if(window.A3&&A3.ok)A3.enter();else if(!cab.run){cab.run=true;requestAnimationFrame(cabFrame)}
@@ -2184,7 +2202,7 @@ function aRender(){const q=$('#aQ').value.trim().toLowerCase();
 }
 function aOpen(){if(aidx.on||busy||cur!=='cabinet')return;aidx.on=true;$('#aQ').value='';aRender();$('#aidx').classList.add('on');setTimeout(()=>$('#aQ').focus(),200);beep(900,.05,.03)}
 function aClose(){if(!aidx.on)return;aidx.on=false;$('#aidx').classList.remove('on');$('#aQ').blur()}
-async function aPick(k){aClose();const jump=()=>{let best=0;for(const d of [0,1,-1,2,-2])if(archOf(cab.n+d)===k){best=d;break}if(best)go(best);setTimeout(extract,best?1000:250)};
+async function aPick(k){aClose();const jump=()=>{let best=0;for(const d of RING)if(archOf(cab.n+d)===k){best=d;break}if(best)go(best);setTimeout(extract,best?1000:250)};
   if(dt.open){if(archOf(cab.ext)===k)return;closeDetail(jump)}else jump()}
 $('#idxBtn').onclick=aOpen;$('#aClose').onclick=aClose;$('#aidx .ab').onclick=aClose;
 $('#aQ').addEventListener('input',aRender);
@@ -2253,7 +2271,7 @@ async function openFile(k,org){
   X.classList.add('out');await wait(820);X.classList.add('reset');X.classList.remove('on','out','solid');void X.offsetWidth;X.classList.remove('reset');
 }
 function renderFile(k){
-  const d=DATA[k],V=$('#file'),i=ORDER.indexOf(k),prev=ORDER[(i+2)%3],next=ORDER[(i+1)%3],nd=DATA[next],pd=DATA[prev];
+  const d=DATA[k],V=$('#file'),i=ORDER.indexOf(k),prev=ORDER[mod(i-1,NARCH)],next=ORDER[mod(i+1,NARCH)],nd=DATA[next],pd=DATA[prev];
   fLayout();
   const port=d.layout==='phones',G=d.groups.length,meta=d.meta.filter(m=>!m[2]).slice(0,3),resp=d.meta.find(m=>m[2]);
   /* section spines */
@@ -2292,7 +2310,7 @@ function renderFile(k){
       <div class="fsp"><div class="fsp-k fi" style="--d:.2s"><span>ARCHIVE / SECTIONS</span><span>${pad(G)} SECTIONS · ${pad(d.count)} FILES</span></div><div class="fsp-row">${fins}</div></div>
     </header>
     ${secs}
-    <div class="fnx rv2" style="--nc:${nd.acc}"><div class="fnx-k"><span><i></i>NEXT FILE</span><span>COLUMN ${pad(ORDER.indexOf(next)+1)} / 03</span></div>
+    <div class="fnx rv2" style="--nc:${nd.acc}"><div class="fnx-k"><span><i></i>NEXT FILE</span><span>COLUMN ${pad(ORDER.indexOf(next)+1)} / ${TOTPAD}</span></div>
       ${i===ORDER.length-1?`<button class="fnx-b" data-act="thanks"><span class="a">END OF ARCHIVE</span><span class="b">THANKS FOR WATCHING<em>感谢观看</em></span><span class="c">CONTINUE<i>→</i></span></button>`
         :`<button class="fnx-b" data-go="${next}"><span class="a">FILE NUMBER: NO.${nd.no}</span><span class="b">${nd.cn}<em>${nd.en}</em></span><span class="c">ACCESS FILE<i>→</i></span></button>`}
       <div class="fnx-ln"><i></i></div></div>
@@ -2311,7 +2329,7 @@ function renderFile(k){
     <div class="abs gruler g3o"><div class="gr-r"><b class="js-gn">00</b><span>/ ${pad(d.count)}</span><p class="js-gg">${d.groups[0].cn}</p><em class="js-ge">${d.groups[0].en}</em></div>
       <div class="gr-w">${TICKS}</div></div>
     ${GNEXT(0)}
-    <div class="abs cab-top fnav fi" style="--d:.06s"><button class="pe js-mode" data-act="mode"><b>${window.G3&&G3.mode3===false?'◈':'▦'}</b><span>${window.G3&&G3.mode3===false?'SPINE VIEW':'GRID VIEW'}</span></button><button class="pe" data-go="${prev}">‹ NO.${pd.no}</button><span>FILE <b>${pad(i+1)}</b> / 03</span><button class="pe" data-go="${next}">NO.${nd.no} ›</button><span class="ck"></span></div>
+    <div class="abs cab-top fnav fi" style="--d:.06s"><button class="pe js-mode" data-act="mode"><b>${window.G3&&G3.mode3===false?'◈':'▦'}</b><span>${window.G3&&G3.mode3===false?'SPINE VIEW':'GRID VIEW'}</span></button><button class="pe" data-go="${prev}">‹ NO.${pd.no}</button><span>FILE <b>${pad(i+1)}</b> / ${TOTPAD}</span><button class="pe" data-go="${next}">NO.${nd.no} ›</button><span class="ck"></span></div>
     <button class="abs d-back pe fi" style="--d:.1s" data-act="back"><i>←</i>ARCHIVE OVERVIEW<kbd>ESC</kbd></button>
     <div class="abs flbl fi" style="--d:.14s"><div class="lb-in"><div class="l1"><b>LTY ARCHIVE, LLC.</b><span class="chip">L T / A R</span></div>
       <div class="l2"><span>INTERNAL DATABASE · ${d.en}</span><b>INFO</b></div><div class="l3"><b>NO.${d.no}</b><span><i></i>∞</span></div></div>
@@ -2589,7 +2607,7 @@ function initG3b(){
   /* ---------- input ---------- */
   addEventListener('wheel',e=>{if(!G3.on||fx||lb.classList.contains('on')||!S.A||(window.VW&&(VW.open||performance.now()-VW.tc<800)))return;const A=S.A;
     if(e.deltaY>0&&Math.round(S.p.value)===A.n-1&&S.tg>=A.n-1-1e-3){S.ov=Math.min(1,S.ov+Math.min(.34,Math.abs(e.deltaY)/360));S.ovt=performance.now();
-      if(S.ov>=1){S.ov=0;const i=ORDER.indexOf(A.k);if(i===ORDER.length-1)openThanks();else openFile(ORDER[(i+1)%3])}return}
+      if(S.ov>=1){S.ov=0;const i=ORDER.indexOf(A.k);if(i===ORDER.length-1)openThanks();else openFile(ORDER[mod(i+1,NARCH)])}return}
     S.ov=0;S.tg+=Math.sign(e.deltaY)*Math.min(.62,Math.abs(e.deltaY)*.0062);S.wt=performance.now()},{passive:true});
   /* 触摸没有 hover，点开展板要靠松手位置的射线拾取 */
   const pickAt=(x,y)=>{const A=S.A;if(!A)return null;ray.setFromCamera(ndc.set(x/innerWidth*2-1,-(y/innerHeight)*2+1),cam);
@@ -2601,7 +2619,7 @@ function initG3b(){
       S.tg=cl(S.drag.t0-dy*(DRAGK/innerHeight),S.drag.t0-1.8,S.drag.t0+1.8);
       /* 已到末张仍继续上滑 → 累积越界进度，走和滚轮一样的「下一份档案 / 感谢页」 */
       if(S.A&&S.tg>=S.A.n-1-1e-3&&dy<0){S.ov=Math.min(1,S.ov+Math.abs(dy)/innerHeight*.5);S.ovt=performance.now();
-        if(S.ov>=1){S.ov=0;const i=ORDER.indexOf(S.A.k);if(i===ORDER.length-1)openThanks();else openFile(ORDER[(i+1)%3]);return}}
+        if(S.ov>=1){S.ov=0;const i=ORDER.indexOf(S.A.k);if(i===ORDER.length-1)openThanks();else openFile(ORDER[mod(i+1,NARCH)]);return}}
       /* 用 110ms 滑动窗口记录轨迹，松手时取平均速度算惯性 —— 瞬时速度会被合并的事件放大好几倍 */
       const nt=performance.now(),H=S.drag.h||(S.drag.h=[]);H.push([nt,e.clientY]);
       while(H.length>1&&nt-H[0][0]>110)H.shift()}});
@@ -2629,7 +2647,7 @@ function initG3b(){
   G3.hires=()=>{if(!window.ISMOB)S.hq=true};
   G3.stop=()=>{S.run=false;G3.on=false};
   G3.go=j=>{if(!S.A)return;S.tg=cl(Math.round(j),-1,S.A.n-1);S.ov=0};
-  G3.step=d=>{if(!S.A)return;const A=S.A,c=Math.round(S.tg);if(d>0&&c>=A.n-1){S.ov=Math.min(1,S.ov+.5);S.ovt=performance.now();if(S.ov>=1){S.ov=0;const i=ORDER.indexOf(A.k);if(i===ORDER.length-1)openThanks();else openFile(ORDER[(i+1)%3])}return}G3.go(c+d)};
+  G3.step=d=>{if(!S.A)return;const A=S.A,c=Math.round(S.tg);if(d>0&&c>=A.n-1){S.ov=Math.min(1,S.ov+.5);S.ovt=performance.now();if(S.ov>=1){S.ov=0;const i=ORDER.indexOf(A.k);if(i===ORDER.length-1)openThanks();else openFile(ORDER[mod(i+1,NARCH)])}return}G3.go(c+d)};
   G3.toGroup=gi=>{if(!S.A)return;const j=S.A.items.findIndex(it=>it.gi===gi);if(j>=0)G3.go(j)};
   G3.open=()=>{if(S.A&&S.a>=0)openLB(S.A.k,S.a);else G3.go(0)};
   G3.toggle=()=>{const V=$('#file'),P=window.curP;if(!G3.ok||!P||cur!=='file'||fx)return;
@@ -2642,9 +2660,9 @@ function initG3b(){
   G3.vis=(j,v)=>{const c=S.A&&S.A.cards[j];if(c)c.cg.visible=v};
   G3.S=S;G3.R=R;G3.cam=cam;G3.build=build;
   /* warm: build every archive and compile its programs while nothing is on screen */
-  const A0=build('echo');showA(A0);A0.grp.visible=true;R.compile(sc,cam);G3.prepare('echo');S.A=A0;S.p.value=-1;render(performance.now());S.A=null;A0.grp.visible=false;
+  const A0=build(ORDER[0]);showA(A0);A0.grp.visible=true;R.compile(sc,cam);G3.prepare(ORDER[0]);S.A=A0;S.p.value=-1;render(performance.now());S.A=null;A0.grp.visible=false;
   G3.ok=true;$('#file').classList.add('g3ok');
-  const rest=['nba','personal'];const nextB=()=>{const k=rest.shift();if(!k)return;try{build(k);G3.prepare(k)}catch(e){console.warn(e)}(window.requestIdleCallback||setTimeout)(nextB,{timeout:600})};
+  const rest=ORDER.slice(1);const nextB=()=>{const k=rest.shift();if(!k)return;try{build(k);G3.prepare(k)}catch(e){console.warn(e)}(window.requestIdleCallback||setTimeout)(nextB,{timeout:600})};
   (window.requestIdleCallback||setTimeout)(nextB,{timeout:600});
   }catch(e){console.warn('3D gallery unavailable, list view only',e);G3.ok=false;const c=$('#g3cv');c&&c.remove()}
 }
@@ -2669,7 +2687,7 @@ window.TK={ok:false};
 (function(){
   let built=false,R,sc,cam,mesh,bg,bub,U,BGU,BU,imgs=[],S={run:false,t:0,t0:0,last:0,cyc:0,cur:0,nx:1,mx:0,my:0,tm:new THREE.Vector2(0,-30),ma:0,rp:[],ripT:0};
   const W=20.6,Hh=9.4,RAD=.29,ACOL=new THREE.Color('#F2711C');
-  const PICK=[['echo',1],['personal',2],['echo',5],['personal',5],['echo',13],['personal',1],['echo',15],['echo',3]];
+  const PICK=[['echo',1],['kaleido',1],['personal',2],['echo',5],['nba',6],['personal',5],['echo',13],['kaleido',1],['personal',1],['echo',15],['echo',3]];
   function srcOf(k,id){const key=DIR[k]+'_'+pad(id);return (window.WB64&&WB64[key])||(window.B64&&B64[key])||F(k,id)}
   function build(){
     if(built||!window.THREE)return built;
@@ -3182,10 +3200,10 @@ addEventListener('keydown',e=>{
   else if(cur==='cabinet'){if(aidx.on){if(e.key==='Escape')aClose();return}
     if(e.key==='/'){e.preventDefault();aOpen();return}
     if(dt.open||cab.ext!==null){if(e.key==='Escape')closeDetail();return}
-    if(e.key==='Escape')$('#cabBack').click();if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();go(-1)}if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();go(1)}if(e.key==='Enter'){e.preventDefault();extract()}if(['1','2','3'].includes(e.key)){const t=ORDER[+e.key-1];for(const d of [0,1,-1,2,-2])if(archOf(cab.n+d)===t){go(d);break}}}
+    if(e.key==='Escape')$('#cabBack').click();if(e.key==='ArrowLeft'||e.key==='ArrowUp'){e.preventDefault();go(-1)}if(e.key==='ArrowRight'||e.key==='ArrowDown'){e.preventDefault();go(1)}if(e.key==='Enter'){e.preventDefault();extract()}if(/^[1-9]$/.test(e.key)&&+e.key<=NARCH){const t=ORDER[+e.key-1];for(const d of RING)if(archOf(cab.n+d)===t){go(d);break}}}
   else if(cur==='thanks'){if(e.key==='Escape')shutter('ARCHIVE OVERVIEW',()=>show('cabinet'));if(e.key==='r'||e.key==='R')openFile(ORDER[0]);return}
   else if(cur==='file'){if(e.key==='Escape')closeFile();const fi=ORDER.indexOf(fileKey);
-    if(e.key==='ArrowRight')openFile(ORDER[(fi+1)%3]);if(e.key==='ArrowLeft')openFile(ORDER[(fi+2)%3]);
+    if(e.key==='ArrowRight')openFile(ORDER[mod(fi+1,NARCH)]);if(e.key==='ArrowLeft')openFile(ORDER[mod(fi-1,NARCH)]);
     if((e.key==='g'||e.key==='G')&&window.G3)G3.toggle();
     if(window.G3&&G3.on){if(e.key==='ArrowDown'||e.key===' '||e.key==='PageDown'){e.preventDefault();G3.step(1)}if(e.key==='ArrowUp'||e.key==='PageUp'){e.preventDefault();G3.step(-1)}
       if(e.key==='Home')G3.go(-1);if(e.key==='End')G3.go(1e3);if(e.key==='Enter')G3.open();return}

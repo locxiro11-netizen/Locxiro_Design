@@ -4,7 +4,7 @@
    · log：工作经历时间线，从上到下按时间倒序
        y  = 时间     c = 公司 · 项目组     t = 职位 · 说明
        now: true 表示当前这份工作（高亮）
-       go : 点这条能直接跳进对应档案（echo / nba / personal），不填则不可点
+       go : 点这条能直接跳进对应档案（echo / nba / personal / kaleido），不填则不可点
    · profile：右侧 PROFILE 面板的字段，可自行增删
    · 联系方式只需改 tel / telFmt，全站四处会自动同步
    ===================================================================== */
@@ -14,7 +14,7 @@ window.RESUME = {
   intro: "LIU TIANYI'S PERSONAL ARCHIVE. A CURATED COLLECTION OF GAME INTERFACE, SYSTEM & LIVE-OPS DESIGN WORKS, 2020 — 2026.",
 
   log: [
-    { y:'2026.04 — NOW', c:'上海腾讯子公司腾娱互动 · K项目组', t:'高级游戏UI设计师 · 《Chasing Kaleido》', now:true },
+    { y:'2026.04 — NOW', c:'上海腾讯子公司腾娱互动 · K项目组', t:'高级游戏UI设计师 · 《Chasing Kaleido》', now:true, go:'kaleido' },
     { y:'2024 — 2026', c:'天抒网络 · 《NBA：王朝崛起》', t:'体育竞技活动 / 商业化 / 港澳台多语言', go:'nba' },
     { y:'2024',        c:'第七大道 · 《弹弹堂：平行时空》', t:'2.0 UI 重构 · 主体风格与各级界面' },
     { y:'2021 — 2023', c:'游族网络 · 《绯色回响》', t:'活动 / 系统界面 · 日本iOS畅销榜前列', go:'echo' },
