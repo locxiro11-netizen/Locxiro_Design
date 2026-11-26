@@ -937,8 +937,15 @@ a{color:inherit;text-decoration:none}
 .vw-info .vw-sv{display:inline-block;margin-top:12px;font:600 9px var(--f-m);letter-spacing:.08em;border-bottom:1px solid currentColor;padding-bottom:1px;text-transform:uppercase}
 .vw-info .vw-x{display:block;margin-top:12px;font:600 10px var(--f-m);letter-spacing:.1em;color:#ece8e1;transition:color .3s}
 .vw-info .vw-x:hover{color:var(--acc)}
-.vw-or{right:0;top:868px;padding:9px 18px;background:rgba(14,14,14,.86);border:1px solid rgba(255,255,255,.14);color:#e9e5de;font:600 9px var(--f-m);letter-spacing:.12em;text-shadow:none;transition:background .3s,color .3s}
-.vw-or:hover{background:#ece8e1;color:#141414}
+.vw-or{right:52px;top:630px;display:flex;align-items:center;gap:10px;padding:12px 16px;background:rgba(12,12,12,.76);border:1px solid rgba(255,255,255,.34);box-shadow:inset 0 0 0 1px rgba(0,0,0,.22),0 16px 36px -22px rgba(0,0,0,.9);-webkit-backdrop-filter:blur(9px);backdrop-filter:blur(9px);color:#f2eee7;font:600 9px var(--f-m);letter-spacing:.1em;text-shadow:none;transition:background .3s,color .3s,border-color .3s,transform .35s var(--out)}
+.vw-or::before{content:'';width:6px;height:6px;flex:0 0 6px;background:var(--acc);border-radius:50%;box-shadow:0 0 12px var(--acc)}
+.vw-or-cn{font:700 12px/1 var(--f-cn);letter-spacing:.16em;white-space:nowrap}
+.vw-or-en{font:600 8px/1 var(--f-m);letter-spacing:.16em;color:#a8a29a;font-style:normal;white-space:nowrap}
+.vw-or-ic{margin-left:2px;font:600 14px/1 var(--f-m);color:var(--acc)}
+#vw.hud .vw-or:hover{background:#f1ede6;border-color:#f1ede6;color:#141414;transform:translateY(-3px)}
+#vw.hud .vw-or:hover .vw-or-en{color:#5d5952}
+/* 触屏点完不留白色 hover 残影 */
+@media (hover:none){#vw.hud .vw-or:hover{background:rgba(12,12,12,.82);border-color:rgba(255,255,255,.4);color:#f2eee7;transform:none}#vw.hud .vw-or:hover .vw-or-en{color:#a8a29a}}
 .vw-ft{left:0;right:0;top:874px;text-align:center;font:600 8.5px var(--f-h);letter-spacing:.1em;color:#7d786f}
 /* ---------- VW MOBILE · 暗房 HUD 直接铺在视口上，脱开 1600×900 画布 ---------- */
 @media (max-width:900px),(max-aspect-ratio:1/1){
@@ -957,14 +964,16 @@ a{color:inherit;text-decoration:none}
   .vw-nav span{padding:0 10px;font-size:10px}
   .vw-nav span b{font-size:13px}
   .vw-nav span em{font-size:10px;margin-left:6px}
-  .vw-or{left:0;right:0;top:auto;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:fit-content;margin:0 auto;padding:11px 16px;font-size:9.5px}
+  .vw-or{left:0;right:0;top:auto;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:fit-content;margin:0 auto;padding:11px 17px;gap:9px;background:rgba(12,12,12,.82);border-color:rgba(255,255,255,.4)}
+  .vw-or-cn{font-size:13px}.vw-or-en{font-size:8px}
   .vw-ft{display:none}
   @media (max-height:480px){
     .vw-sc{display:none}
     .vw-info{bottom:calc(104px + env(safe-area-inset-bottom,0px))}
     .vw-info .vw-cn{font-size:15px}.vw-info .vw-ds{display:none}
     .vw-nav{bottom:calc(52px + env(safe-area-inset-bottom,0px))}
-    .vw-or{bottom:calc(8px + env(safe-area-inset-bottom,0px))}
+    .vw-or{bottom:calc(8px + env(safe-area-inset-bottom,0px));padding:9px 14px}
+    .vw-or-en{display:none}
   }
 }
 
@@ -1237,8 +1246,8 @@ body.mv .cur,body.mv .cur-r{opacity:1}
     <p class="abs vw-sc vwi" style="--d:.1s">拖动 / 滚轮 · 浏览作品</p>
     <div class="abs vw-nav vwi pe" style="--d:.12s"><button class="pe" data-v="-1">&lt;&lt;</button><span><b class="js-vn">01</b>/ <i class="js-vt" style="font-style:normal">20</i><em class="js-vg"></em></span><button class="pe" data-v="1">&gt;&gt;</button></div>
     <div class="abs vw-info vwi" style="--d:.18s"><h4><span class="js-vce"></span><span class="vw-cn js-vc"></span></h4><p class="vw-ix js-vix"></p><p class="vw-ds js-vd"></p><span class="vw-sv js-vs"></span><button class="pe vw-x">✕ CLOSE</button></div>
-    <button class="abs pe vw-or vwi" style="--d:.24s">VIEW ORIGINAL ↗</button>
-    <div class="abs vw-ft vwi" style="--d:.28s">移动鼠标 搅动画面 &nbsp; / &nbsp; ← → / 滚轮 切换作品 &nbsp; / &nbsp; 右键 / ESC 关闭 &nbsp; / &nbsp; ENTER 查看原图</div>
+    <button class="abs pe vw-or vwi" style="--d:.24s" aria-label="显示原图"><span class="vw-or-cn">显示原图</span><i class="vw-or-en">VIEW ORIGINAL</i><b class="vw-or-ic">↗</b></button>
+    <div class="abs vw-ft vwi" style="--d:.28s">移动鼠标 搅动画面 &nbsp; / &nbsp; ← → / 滚轮 切换作品 &nbsp; / &nbsp; 右键 / ESC 关闭 &nbsp; / &nbsp; 点击「显示原图」或 ENTER 查看高清原图</div>
   </div>
 </div>
 <div id="lb">
@@ -1253,7 +1262,7 @@ body.mv .cur,body.mv .cur-r{opacity:1}
 
 <div class="cur"></div><div class="cur-r" data-t="VIEW"></div>
 <div class="grain"></div>
-<i class="vtag">LTY ARCHIVE OS · v30 · 2026.11.25</i>
+<i class="vtag">LTY ARCHIVE OS · v31 · 2026.11.26</i>
 
 <script src="data/works.js"></script>
 <script src="data/resume.js"></script>
@@ -2870,7 +2879,7 @@ window.VW={open:false,cover:false,tc:0,dead:false};
   function listOf(k){const L=[];DATA[k].groups.forEach((g,gi)=>g.items.forEach(([id,cap])=>L.push({id,cap,g,gi})));return L}
   function texSrc(k,id){const key=DIR[k]+'_'+pad(id);return (window.WB64&&WB64[key])||(window.B64&&B64[key])||F(k,id)}
   function getTex(k,id){const key=k+'_'+id;if(S.tex[key])return S.tex[key];const im=new Image(),o={t:null,a:16/9,ok:false};im.decoding='async';
-    o.p=new Promise(res=>{im.onload=()=>{im.decode().catch(()=>{}).then(()=>{try{const t=new T.Texture(im);t.anisotropy=8;t.minFilter=T.LinearMipmapLinearFilter;t.needsUpdate=true;R.initTexture(t);o.t=t;o.a=im.naturalWidth/im.naturalHeight;o.ok=true}catch(e){}res(o)})};im.onerror=()=>res(o)});
+    o.p=new Promise(res=>{im.onload=()=>{im.decode().catch(()=>{}).then(()=>{try{const t=new T.Texture(im);t.magFilter=T.LinearFilter;t.minFilter=ISMOB?T.LinearMipmapLinearFilter:T.LinearFilter;t.generateMipmaps=!!ISMOB;t.anisotropy=ISMOB?8:1;t.needsUpdate=true;R.initTexture(t);o.t=t;o.a=im.naturalWidth/im.naturalHeight;o.ok=true}catch(e){}res(o)})};im.onerror=()=>res(o)});
     im.src=texSrc(k,id);return S.tex[key]=o}
   function stage(){const s=Math.min(innerWidth/1600,innerHeight/900);return {s,ox:(innerWidth-1600*s)/2,oy:(innerHeight-900*s)/2}}
   function fit(a){const {s,ox,oy}=stage(),mW=910*s,mH=(a<1?640:560)*s,cx=ox+800*s,cy=oy+480*s;let w,h;if(a>mW/mH){w=mW;h=w/a}else{h=mH;w=h*a}return {x:cx-w/2,y:cy-h/2,w,h}}
@@ -2963,13 +2972,24 @@ window.VW={open:false,cover:false,tc:0,dead:false};
     ${H1}
     float cutD(vec2 q,vec2 s){float d=min(min(q.x,s.x-q.x),min(q.y,s.y-q.y));
       d=min(d,(q.x+(s.y-q.y)-uCut.x)*.7071);d=min(d,((s.x-q.x)+(s.y-q.y)-uCut.y)*.7071);d=min(d,((s.x-q.x)+q.y-uCut.z)*.7071);d=min(d,(q.x+q.y-uCut.w)*.7071);return d;}
-    void main(){vec2 suv=gl_FragCoord.xy/uRes;vec2 fv=texture2D(tV,suv).xy;float edge=min(pow(length(fv)*.01,2.),3.);
+    vec3 smp(vec2 u){float rr=u.x*.76+vn(u*vec2(5.,9.))*.24;float m=smoothstep(rr-.06,rr+.06,uMix*1.25-.12);
+      return mix(texture2D(tA,u).rgb,texture2D(tB,u).rgb,m);}
+    void main(){vec2 suv=gl_FragCoord.xy/uRes;vec2 fv=texture2D(tV,suv).xy;float mag=length(fv);
+      float edge=min(pow(mag*.01,2.),3.);
       vec2 q=vUv*uSz;float d=cutD(q,uSz);if(d<0.)discard;
-      vec2 uv=vUv+edge*.1;
-      vec3 a=texture2D(tA,uv).rgb,b=texture2D(tB,uv).rgb;
-      float rr=uv.x*.76+vn(uv*vec2(5.,9.))*.24;float m=smoothstep(rr-.06,rr+.06,uMix*1.25-.12);
-      vec3 c=mix(a,b,m);c*=mix(1.,1.22,smoothstep(.2,1.,length(uv-.5)));
-      float al=uAl*smoothstep(.5,0.,edge)*smoothstep(0.,.8,d);
+      /* 暗房流体只留极轻微折射：线性 + 限幅，避免方向翻转把原图撕成锯齿重影 */
+      vec2 dv=clamp(fv*.00006,vec2(-.0045),vec2(.0045));
+      vec2 uv=clamp(vUv+dv,vec2(.002),vec2(.998));
+      vec3 c=smp(uv);
+      /* 一个屏幕像素的 4 邻域做轻锐化，抵消 WebGL 采样发软 */
+      vec2 px=1.1/max(uSz,vec2(1.));
+      vec3 bl=(smp(uv+vec2(px.x,0.))+smp(uv-vec2(px.x,0.))+smp(uv+vec2(0.,px.y))+smp(uv-vec2(0.,px.y)))*.25;
+      c=clamp(c+(c-bl)*.30,0.,1.);
+      /* 去雾：统一明度、轻微提对比与饱和，取消原来四周泛白的径向加亮 */
+      float l=dot(c,vec3(.299,.587,.114));c=clamp(mix(vec3(l),c,1.05),0.,1.);
+      c=clamp((c-.5)*1.06+.5,0.,1.)*1.045;
+      /* 面板恒定不透明：暗房木纹不再叠到作品上（房间 / 拖影 / 粒子保持不变） */
+      float al=uAl*mix(1.,.985,smoothstep(.1,1.2,edge))*smoothstep(0.,.8,d);
       gl_FragColor=vec4(c,al);}`;
   const FS_COMP=`uniform sampler2D tM;uniform float uRGB;varying vec2 vUv;
     void main(){vec2 o=vec2(cos(.3),sin(.3))*.002*uRGB;vec4 g=texture2D(tM,vUv);gl_FragColor=vec4(texture2D(tM,vUv+o).r,g.g,texture2D(tM,vUv-o).b,g.a);}`;
@@ -3166,7 +3186,7 @@ window.VW={open:false,cover:false,tc:0,dead:false};
   VW.step=d=>{if(S.st!=='open'||S.swap)return;const n=S.L.length;S.i=(S.i+d+n)%n;const it=S.L[S.i],o=getTex(S.k,it.id);hud();beep(d>0?1300:1000,.035,.02);
     const go=()=>{if(S.st!=='open')return;const pu=panel.material.uniforms;pu.tB.value=o.t;P.mat.uniforms.tB.value=o.t;S.mixT=0;S.swap=true;S.rT=fit(o.a)};
     if(o.ok)go();else o.p.then(()=>{if(o.ok)go()});preload(S.k,S.i)};
-  VW.orig=()=>{if(S.st==='open')openLB0(S.k,S.i)};
+  VW.orig=()=>{if(VW.open&&(S.st==='open'||S.st==='opening'))openLB0(S.k,S.i)};
   VW.pre=(k,i)=>{if(!built||VW.open)return;clearTimeout(S.pt);S.pt=setTimeout(()=>{const L=listOf(k);if(L[i])getTex(k,L[i].id)},140)};
   VW.S=S;VW.dbg=()=>({FL,P,R,cam,pcam,panel,room,rtP});
   setTimeout(()=>{(window.requestIdleCallback||setTimeout)(()=>{try{build()}catch(e){console.warn(e)}},{timeout:3000})},5200);
