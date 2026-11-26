@@ -1262,7 +1262,7 @@ body.mv .cur,body.mv .cur-r{opacity:1}
 
 <div class="cur"></div><div class="cur-r" data-t="VIEW"></div>
 <div class="grain"></div>
-<i class="vtag">LTY ARCHIVE OS · v31 · 2026.11.26</i>
+<i class="vtag">LTY ARCHIVE OS · v32 · 2026.11.26</i>
 
 <script src="data/works.js"></script>
 <script src="data/resume.js"></script>
@@ -1314,19 +1314,21 @@ clock();setInterval(clock,1000);
 
 /* ================= LOADER ================= */
 (function loader(){
-  const urls=['assets/photo.webp'];ORDER.forEach(k=>LB[k].forEach(o=>urls.push(o.src)));
+  /* 首屏只等 5 个必需资源：头像 + 四个档案封面；其余作品图放行后再分批预取 */
+  const urls=['assets/photo.webp'];ORDER.forEach(k=>urls.push(F(k,DATA[k].thumbs[0])));
   let loaded=0;const t0=performance.now(),MIN=2800;
   urls.forEach(u=>{const im=new Image();im.onload=im.onerror=()=>loaded++;im.src=u});
-  setTimeout(()=>loaded=urls.length,12000);
+  setTimeout(()=>loaded=urls.length,20000);
   const ticks=$('#ldTicks');for(let i=0;i<=50;i++)ticks.appendChild(document.createElement('span'));const tk=[...ticks.children];
   const nums=$$('#loader .n'),fill=$('#ldFill'),log=$('#ldLog');
   const LOG=[[0,'> INIT LTY ARCHIVE OS'],[10,'> MOUNT /PROFILE ............ <b>OK</b>'],
     ...ORDER.map((k,i)=>[20+i*(58/NARCH),'> SEAL /'+String(DATA[k].en).replace(/[^A-Z0-9]+/g,'_').toUpperCase()+' ......... <b>'+pad(DATA[k].count)+' FILES</b>']),
     [88,'> BUILD FILE CABINET ........ <b>OK</b>'],[100,'> READY_']];
-  let li=0,shown=0,done=false;
+  let li=0,shown=0,done=false,lt=performance.now();
   (function tick(){
-    const target=Math.min(loaded/urls.length,Math.min(1,(performance.now()-t0)/MIN))*100;
-    shown+=(target-shown)*.09;if(target>=100&&shown>99.4)shown=100;
+    const now=performance.now(),dt=Math.min(.1,(now-lt)/1000);lt=now;
+    const target=Math.min(loaded/urls.length,Math.min(1,(now-t0)/MIN))*100;
+    shown+=(target-shown)*(1-Math.exp(-dt*12));if(target>=100&&shown>99.4)shown=100;
     const v=Math.floor(shown);nums.forEach(n=>n.textContent=v);fill.style.height=shown+'%';
     const on=Math.round(shown/2);tk.forEach((t,i)=>t.classList.toggle('on',i<=on));
     while(li<LOG.length&&v>=LOG[li][0]){const e=document.createElement('li');e.innerHTML=LOG[li][1];log.appendChild(e);li++}
@@ -1336,6 +1338,8 @@ clock();setInterval(clock,1000);
 
 let stopWave=()=>{};
 function openGate(){const L=$('#loader');L.classList.add('out');$('#gate').classList.add('on');stopWave=startWave();
+  /* 放行后才开始后台预热，避免与开屏资源抢带宽 */
+  (window.requestIdleCallback||setTimeout)(()=>{try{warmFile()}catch(e){};try{kickG3()}catch(e){}},{timeout:1200});
   setTimeout(()=>scramble($('.g-kicker')),500);setTimeout(()=>L.remove(),1100);
   setTimeout(()=>{addEventListener('wheel',bootIn,{once:true,passive:true});addEventListener('touchmove',bootIn,{once:true,passive:true})},1500)}
 function startWave(){
@@ -1549,7 +1553,8 @@ const SUB=window.WSUB;
 const CAT={echo:'二次元卡牌 RPG',nba:'体育竞技 · 竖版',personal:'个人风格练习',kaleido:'二次元 · 角色收集'};
 const cab={n:0,t:0,rip:9,hov:null,ext:null,et:0,rot:0,run:false,lw:0,smx:0,smy:0,hits:[],pt:[],k:1,ex:0,ey:0,s:1,ox:0,oy:0,VL:0,VT:0,VR:1600,VB:900,A:[0,0,0],T:[0,0,0],dist:DIST0,Z:new Map()};
 cab.cv=$('#cabcv');cab.ctx=cab.cv.getContext('2d');
-const IMG={};ORDER.forEach(k=>IMG[k]=DATA[k].thumbs.map(n=>{const i=new Image();i.src=F(k,n);return i}));
+/* 档案盒贴图实际只取第一张，其余不预取 */
+const IMG={};ORDER.forEach(k=>{const i=new Image();i.src=F(k,DATA[k].thumbs[0]);IMG[k]=[i]});
 const mod=(a,b)=>((a%b)+b)%b,archOf=k=>ORDER[mod(k,NARCH)],fX=k=>k*XS,fY=k=>k*RS*RP;
 const eo=x=>1-Math.pow(1-Math.max(0,Math.min(1,x)),3);
 function hsh(a,b){let h=(Math.imul(a|0,374761393)+Math.imul(b|0,668265263))|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296}
@@ -2249,10 +2254,12 @@ function warmFile(){if(cur||fx)return;const V=$('#file');let P;try{P=renderFile(
   (function f(){n++;if(n===3){P._sc.scrollTop=1150;P.querySelectorAll('.rv2').forEach(e=>e.classList.add('in'))}
     if(n===6)P._sc.scrollTop=P._sc.scrollHeight;
     if(n<9)requestAnimationFrame(f);else{V.classList.remove('act','warm');clearPages()}})()}
-setTimeout(warmFile,1200);
+/* warmFile 由 openGate() 放行后在空闲时段触发 */
 function clearPages(){$('#file').querySelectorAll('.fpage').forEach(o=>{o._io&&o._io.disconnect();o.remove()})}
 async function openFile(k,org){
   if(fx)return;
+  /* 慢网下若 3D 展廊还没预热完，最多等 9 秒，避免降级成平铺 */
+  if(window.G3&&!G3.ok&&G3.ready){try{kickG3();await Promise.race([G3.ready,wait(9000)])}catch(e){}}
   if(window.A3&&A3.ok&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
     fx=true;busy=true;const C=$('#cabinet'),V=$('#file'),fromCab=cur==='cabinet'&&cab.ext!==null,inFile=cur==='file';
     if(fromCab&&!A3.S.snapOK)A3.snap();
@@ -2401,14 +2408,23 @@ function closeFile(){shutter('FILE SEALED',()=>show('cabinet'))}
 /* ================= WORKS · 3D SPINE GALLERY =================
    Layout & motion idea after reverieach/rhine-lab-art (spine + glass exhibit plates).
    Implementation, shaders and palette are original to this page. */
-window.G3={ok:false,on:false,mode3:true,k:null};
+window.G3={ok:false,on:false,mode3:true,k:null,ready:null};
+let _g3res;G3.ready=new Promise(r=>_g3res=r);
 /* 移动端口径：手机/窄屏同样跑 3D 脊柱展廊，只做性能与 HUD 降级，不改视觉语言 */
 window.ISMOB=matchMedia('(max-width:900px),(max-aspect-ratio:1/1)').matches;
 const gsrc=(k,id)=>{const key=DIR[k]+'_'+pad(id);return (window.WB64&&WB64[key])||F(k,id)};
 function initG3(){
   if(G3.ok||G3.tried||!window.THREE||!window.A3||!A3.ok||!A3.cassette)return;G3.tried=true;
-  const pre=[];ORDER.forEach(k=>DATA[k].groups.forEach(g=>g.items.forEach(([id])=>{const i=new Image();i.decoding='async';i.src=gsrc(k,id);G3IMG[i.src]=i;pre.push(i.decode().catch(()=>{}))})));
-  Promise.all(pre).then(initG3b)}
+  /* 作品图按 8 张一批在放行后预取，不再开屏一次性并发 40 张 */
+  const q=[];ORDER.forEach(k=>DATA[k].groups.forEach(g=>g.items.forEach(([id])=>q.push(gsrc(k,id)))));
+  const pre=new Array(q.length);let qi=0;
+  const batch=()=>{const end=Math.min(q.length,qi+12);
+    for(;qi<end;qi++){const src=q[qi];if(G3IMG[src]){pre[qi]=Promise.resolve();continue}
+      const i=new Image();i.decoding='async';i.src=src;G3IMG[src]=i;pre[qi]=i.decode().catch(()=>{})}
+    if(qi<q.length)setTimeout(batch,90);else Promise.all(pre).then(initG3b)};
+  batch()}
+function kickG3(){if(G3.ok||G3.tried)return;try{initG3()}catch(e){console.warn(e)}
+  if(!G3.tried&&(kickG3.n=(kickG3.n||0)+1)<12)setTimeout(kickG3,800)}
 const G3IMG={};
 function initG3b(){
   try{
@@ -2670,12 +2686,16 @@ function initG3b(){
   G3.S=S;G3.R=R;G3.cam=cam;G3.build=build;
   /* warm: build every archive and compile its programs while nothing is on screen */
   const A0=build(ORDER[0]);showA(A0);A0.grp.visible=true;R.compile(sc,cam);G3.prepare(ORDER[0]);S.A=A0;S.p.value=-1;render(performance.now());S.A=null;A0.grp.visible=false;
-  G3.ok=true;$('#file').classList.add('g3ok');
+  G3.ok=true;_g3res();$('#file').classList.add('g3ok');
+  /* 极慢网络：展廊若在作品页已挂成平铺之后才就绪，自动补挂成 3D，避免观感不一致 */
+  if(cur==='file'&&window.curP&&G3.mode3&&!$('#file').classList.contains('g3')){
+    $('#file').classList.add('g3');try{G3.mount(window.curP.dataset.k,window.curP)}catch(e){console.warn(e)}}
   const rest=ORDER.slice(1);const nextB=()=>{const k=rest.shift();if(!k)return;try{build(k);G3.prepare(k)}catch(e){console.warn(e)}(window.requestIdleCallback||setTimeout)(nextB,{timeout:600})};
   (window.requestIdleCallback||setTimeout)(nextB,{timeout:600});
-  }catch(e){console.warn('3D gallery unavailable, list view only',e);G3.ok=false;const c=$('#g3cv');c&&c.remove()}
+  }catch(e){console.warn('3D gallery unavailable, list view only',e);G3.ok=false;_g3res();const c=$('#g3cv');c&&c.remove()}
 }
-setTimeout(()=>{try{initG3()}catch(e){console.warn(e)}},1900);
+/* initG3 由 openGate() → kickG3() 在放行后触发；这里只留最终兜底 */
+setTimeout(kickG3,9000);
 
 
 /* ================= THANKS · HEX WALL =================
