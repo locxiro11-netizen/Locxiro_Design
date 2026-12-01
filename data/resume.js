@@ -42,7 +42,7 @@ window.RESUME = {
   ],
 
   /* 左下角技能标签 */
-  skills:['UI','ICON','L10N'],
+  skills:['PS','UE4','Figma'],
 
   /* 联系方式：改这两行，全站同步 */
   tel:'13262651128',
