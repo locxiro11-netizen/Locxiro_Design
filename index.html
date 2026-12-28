@@ -1025,6 +1025,7 @@ body.introing .cur,body.introing .cur-r,body.mv.introing .cur,body.mv.introing .
 }
 .lb-hint{position:absolute;left:0;right:0;bottom:calc(84px + env(safe-area-inset-bottom,0px));text-align:center;font:600 9.5px var(--f-h);letter-spacing:.14em;color:#8C8A85;display:none}
 </style>
+<link rel="stylesheet" href="assets/spine.css">
 </head>
 <body>
 
@@ -1267,6 +1268,8 @@ body.introing .cur,body.introing .cur-r,body.mv.introing .cur,body.mv.introing .
 <div class="grain"></div>
 <i class="vtag">LTY ARCHIVE OS · v36 · 2026.12.07</i>
 
+<script src="assets/vertebra.js"></script>
+<script src="assets/spine.js"></script>
 <script src="assets/rain.js"></script>
 <script src="data/works.js"></script>
 <script src="data/resume.js"></script>
@@ -2470,7 +2473,7 @@ function initG3b(){
   const R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'high-performance'});
   if(!R.capabilities.isWebGL2)throw new Error('webgl2');
   R.setPixelRatio(Math.min(devicePixelRatio||1,ISMOB?1.2:1.5));R.outputColorSpace=T.SRGBColorSpace;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.04;R.setClearColor(0,0);
-  const sc=new T.Scene(),FOGC=new T.Color('#e6e0d6');sc.fog=new T.Fog(FOGC,26,62);
+  const sc=new T.Scene(),FOGC=new T.Color('#0c0e19');sc.fog=new T.Fog(FOGC,26,62);
   const cam=new T.PerspectiveCamera(30,16/9,.5,240);
   /* soft studio environment */
   {const env=new T.Scene(),bx=new T.BoxGeometry(),bm=k=>{const m=new T.MeshBasicMaterial({side:T.BackSide});m.color.setScalar(k);return m},am=k=>{const m=new T.MeshBasicMaterial();m.color.setScalar(k);return m};
@@ -2481,49 +2484,7 @@ function initG3b(){
   const key=new T.DirectionalLight('#fff2e2',1.25);key.position.set(-9,14,12);sc.add(key);
   const rim=new T.DirectionalLight('#ffffff',.55);rim.position.set(10,5,-9);sc.add(rim);
   const rrS=(w,h,r)=>{const s=new T.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s};
-  /* ---------- spine: a twisted column of ivory plates ---------- */
-  const SPN=900,SPD=.15,SPTOP=14,PU={uY:{value:0},uT:{value:0},uAcc:{value:new T.Color('#E8383D')}};
-  const plG=new T.ExtrudeGeometry(rrS(2.3,.6,.22),{depth:.085,bevelEnabled:true,bevelThickness:.018,bevelSize:.02,bevelSegments:2,curveSegments:5});plG.translate(0,0,-.0425);plG.rotateX(-Math.PI/2);
-  const plM=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.46,metalness:0,clearcoat:.6,clearcoatRoughness:.14,envMapIntensity:.48});
-  plM.onBeforeCompile=sh=>{sh.uniforms.uY=PU.uY;sh.uniforms.uT=PU.uT;sh.uniforms.uAcc=PU.uAcc;
-    sh.vertexShader='uniform float uT;varying float vGY;\n'+sh.vertexShader
-      .replace('#include <begin_vertex>','#include <begin_vertex>\n#ifdef USE_INSTANCING\nfloat iy=instanceMatrix[3].y;transformed.x*=1.+.07*sin(uT*1.05+iy*.31);\n#endif')
-      .replace('#include <project_vertex>','#include <project_vertex>\n#ifdef USE_INSTANCING\nvGY=(modelMatrix*instanceMatrix*vec4(transformed,1.)).y;\n#else\nvGY=0.;\n#endif');
-    sh.fragmentShader='uniform float uY;uniform vec3 uAcc;varying float vGY;\n'+sh.fragmentShader
-      .replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=uAcc*.3*exp(-pow((vGY-uY)/2.2,2.));')};
-  plM.customProgramCacheKey=()=>'g3-plate';
-  const spine=new T.Group();sc.add(spine);
-  const plI=new T.InstancedMesh(plG,plM,SPN);plI.frustumCulled=false;spine.add(plI);
-  const hs=(a,b)=>{let h=(Math.imul(a|0,374761393)+Math.imul(b|0,668265263))|0;h=Math.imul(h^(h>>>13),1274126177);return((h^(h>>>16))>>>0)/4294967296};
-  {const o=new T.Object3D();for(let i=0;i<SPN;i++){const a=i*.108+.55*Math.sin(i*.019),r=.16+.14*Math.sin(i*.043);
-     o.position.set(Math.cos(a*.5)*r,SPTOP-i*SPD,Math.sin(a*.5)*r);o.rotation.set((hs(i,3)-.5)*.08,a,(hs(i,7)-.5)*.06);
-     const sc2=.62+.5*hs(i,11)+.18*Math.sin(i*.07);o.scale.set(sc2,1,.75+.4*hs(i,13));o.updateMatrix();plI.setMatrixAt(i,o.matrix)}}
-  const IV=new T.Color('#e2d8c9'),IV2=new T.Color('#c4b6a1');
-  const tintSpine=acc=>{const c=new T.Color(),A=new T.Color(acc);for(let i=0;i<SPN;i++){const h=hs(i,29);
-     if(h<.06)c.copy(A).lerp(IV,.12);else if(h<.1)c.copy(A).lerp(IV,.55);else c.copy(IV).lerp(IV2,Math.pow(hs(i,31),1.4));plI.setColorAt(i,c)}plI.instanceColor.needsUpdate=true;PU.uAcc.value.set(acc)};
-  const rod=new T.Mesh(new T.CylinderGeometry(.055,.055,SPN*SPD+4,16,1),new T.MeshPhysicalMaterial({color:'#dcc394',metalness:1,roughness:.24,envMapIntensity:1.2}));rod.position.y=SPTOP-(SPN*SPD+4)/2;spine.add(rod);
-  /* ---------- drifting dust ---------- */
-  const NP=ISMOB?760:1500,pa=new Float32Array(NP*3),pb=new Float32Array(NP*4);
-  for(let i=0;i<NP;i++){const r=1.3+Math.pow(Math.random(),1.5)*8.5,a=Math.random()*6.283;pa[i*3]=Math.cos(a)*r;pa[i*3+1]=Math.random();pa[i*3+2]=Math.sin(a)*r;
-    pb[i*4]=2+Math.random()*7;pb[i*4+1]=Math.pow(Math.random(),.8);pb[i*4+2]=.15+Math.random()*.6;pb[i*4+3]=Math.random()*6.283}
-  const pGeo=new T.BufferGeometry();pGeo.setAttribute('position',new T.BufferAttribute(pa,3));pGeo.setAttribute('aD',new T.BufferAttribute(pb,4));
-  const pMat=new T.ShaderMaterial({transparent:true,depthWrite:false,fog:true,
-    uniforms:T.UniformsUtils.merge([T.UniformsLib.fog,{uT:{value:0},uTop:{value:14},uSpan:{value:80},uPR:{value:1},uAcc:{value:new T.Color('#E8383D')},uW:{value:new T.Color('#b9ad9b')}}]),
-    vertexShader:`uniform float uT,uTop,uSpan,uPR;attribute vec4 aD;varying float vK;varying float vA;
-      #include <fog_pars_vertex>
-      void main(){vec3 p=position;float y=fract(p.y+uT*aD.z*.004);p.y=uTop-y*uSpan;p.x+=sin(uT*.3+aD.w)*.35;p.z+=cos(uT*.27+aD.w)*.35;
-        vec4 mvPosition=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*mvPosition;gl_PointSize=aD.x*uPR*(22./-mvPosition.z);
-        vK=aD.y;vA=smoothstep(0.,.06,y)*smoothstep(1.,.94,y);
-        #include <fog_vertex>
-      }`,
-    fragmentShader:`uniform vec3 uAcc,uW;varying float vK;varying float vA;
-      #include <fog_pars_fragment>
-      void main(){vec2 c=gl_PointCoord-.5;float d=length(c);if(d>.5)discard;float a=smoothstep(.5,.12,d)*vA;
-        vec3 col=vK<.5?mix(uAcc,vec3(1.),.15+vK*.6):(vK<.86?uW:vec3(1.));gl_FragColor=vec4(col,a*(vK<.5?.5:.5));
-        #include <colorspace_fragment>
-        #include <fog_fragment>
-      }`});
-  const pts=new T.Points(pGeo,pMat);pts.frustumCulled=false;sc.add(pts);
+  const spine=archiveSpine(T,sc,ISMOB);
   /* ---------- exhibit plates ---------- */
   const IMGC={},LOC={};
   const getImg=src=>IMGC[src]||(IMGC[src]=G3IMG[src]||(()=>{const i=new Image();i.decoding='async';i.src=src;return i})());
@@ -2533,58 +2494,47 @@ function initG3b(){
     const tA=new T.CanvasTexture(a),tB=new T.CanvasTexture(b);tA.colorSpace=tB.colorSpace=T.SRGBColorSpace;tA.anisotropy=4;
     return LOC[src]={asp,tA,tB,ok:!!im.naturalWidth}}
   const imgVS=`varying vec2 vUv;
-    #include <fog_pars_vertex>
-    void main(){vUv=uv;vec4 mvPosition=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mvPosition;
-    #include <fog_vertex>
+    void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
     }`;
-  const imgFS=`uniform sampler2D tA,tB;uniform float uC,uG,uT,uH;uniform vec3 uF;varying vec2 vUv;
-    #include <fog_pars_fragment>
-    float hh(float n){return fract(sin(n*127.1)*43758.5453);}
-    void main(){vec2 uv=vUv;float row=floor(uv.y*26.),tk=floor(uT*44.);float on=step(.6,hh(row+tk*7.13))*uG;
-      uv.x+=(hh(row*3.1+tk)-.5)*.1*on;
-      vec3 a=texture2D(tA,uv).rgb,b=texture2D(tB,uv).rgb;
-      float e=1.-1.32*uC,m=smoothstep(e,e+.32,1.-vUv.y);
-      vec3 fr=mix(b,uF,.26);vec3 c=mix(fr,a,m);
-      c.r=mix(c.r,texture2D(tB,uv+vec2(.016,0.)).r,.55*uG);c.b=mix(c.b,texture2D(tB,uv-vec2(.016,0.)).b,.55*uG);
-      float sw=exp(-pow((1.-vUv.y-e-.16)*16.,2.))*step(.002,uC)*(1.-step(.999,uC));c+=vec3(1.,.985,.96)*sw*.32;
-      c=mix(c,c*1.04+.025,uH*.6);
-      gl_FragColor=vec4(c,1.);
+  // A smoked glass cover while turning. Once seated the artwork is opaque
+  // and bypasses all tinting, distortion and lighting.
+  const imgFS=`uniform sampler2D tA,tB;
+    uniform float uC,uG,uT,uFade;
+    uniform vec2 uSize;
+    varying vec2 vUv;
+    void main(){
+      vec2 q=abs(vUv-.5)*uSize-uSize*.5+.14;
+      float d=length(max(q,0.))+min(max(q.x,q.y),0.)-.14;
+      if(d>.0)discard;
+      vec2 uv=vUv;
+      float wave=sin(uv.y*37.+uT*2.)+sin(uv.y*13.-uT*1.7);
+      uv.x+=wave*.003*uG;
+      vec3 base=texture2D(tA,uv).rgb;
+      vec3 frosted=mix(texture2D(tB,uv).rgb,base,.6)*.55+vec3(.018,.02,.032);
+      float glint=pow(max(0.,cos(uv.x*4.+uv.y*1.6+uT*.4)),10.);
+      frosted+=vec3(.09,.10,.14)*glint;
+      frosted.r+=texture2D(tA,uv+.007*uG).r*.05;
+      vec3 c=mix(frosted,base,uC);
+      gl_FragColor=vec4(c,mix(.57,1.,uC)*uFade);
       #include <colorspace_fragment>
-      #include <fog_fragment>
     }`;
-  const FROST=new T.Color('#efe9e0');
-  function printCard(k,j,it,W,H,M,MB){const D=DATA[k],TW=W+2*M,TH=H+M+MB,cw=768,u=cw/TW,ch=Math.round(TH*u),c0=document.createElement('canvas');c0.width=cw;c0.height=ch;const c=c0.getContext('2d');
-    const r=.2*u;c.beginPath();c.moveTo(r,0);c.arcTo(cw,0,cw,ch,r);c.arcTo(cw,ch,0,ch,r);c.arcTo(0,ch,0,0,r);c.arcTo(0,0,cw,0,r);c.closePath();
-    const g=c.createLinearGradient(0,0,cw,ch);g.addColorStop(0,'rgba(252,250,246,.7)');g.addColorStop(.5,'rgba(244,240,233,.42)');g.addColorStop(1,'rgba(250,247,242,.62)');c.fillStyle=g;c.fill();
-    c.clearRect(M*u,M*u,W*u,H*u);c.strokeStyle='rgba(255,255,255,.95)';c.lineWidth=2;c.strokeRect(M*u-1,M*u-1,W*u+2,H*u+2);c.strokeStyle='rgba(110,96,74,.22)';c.lineWidth=1;c.strokeRect(M*u-3,M*u-3,W*u+6,H*u+6);
-    const scr=(x,y)=>{const rr=Math.max(4,.045*u),gr=c.createRadialGradient(x-rr*.3,y-rr*.35,rr*.1,x,y,rr);gr.addColorStop(0,'#f6f6f4');gr.addColorStop(.5,'#a9abac');gr.addColorStop(1,'#5d5f61');c.fillStyle=gr;c.beginPath();c.arc(x,y,rr,0,6.283);c.fill()};
-    scr(M*u*.5,M*u*.5);scr(cw-M*u*.5,M*u*.5);scr(M*u*.5,ch-MB*u*.5);scr(cw-M*u*.5,ch-MB*u*.5);
-    const by=(M+H)*u+MB*u*.56,fs=Math.round(Math.min(MB*u*.28,30));c.textBaseline='middle';
-    c.fillStyle=D.acc;c.fillRect(M*u+2,by-fs*.22,fs*.44,fs*.44);
-    c.fillStyle='#2a2825';c.font=`700 ${Math.round(fs*.62)}px Consolas,monospace`;c.fillText(`NO.${D.no} — ${pad(j+1)}`,M*u+fs*.8,by);
-    c.textAlign='right';c.fillStyle='#8a857b';c.font=`700 ${Math.round(fs*.5)}px ${MH}`;if('letterSpacing' in c)c.letterSpacing='3px';c.fillText(W>3.5?`LTY ARCHIVE · ${it.g.en}`:'LTY ARCHIVE',(M+W)*u,by);
-    const t=new T.CanvasTexture(c0);t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t}
   const BUILT={};
   function build(k){if(BUILT[k])return BUILT[k];
     const D=DATA[k],port=!!D.portrait,items=[];D.groups.forEach((g,gi)=>g.items.forEach(([id,cap])=>items.push({id,cap,gi,g})));
-    const n=items.length,DY=port?6.1:3.95,DT=port?.82:.9,R=4.6,grp=new T.Group();grp.visible=false;sc.add(grp);
+    const n=items.length,DY=port?2.55:1.52,DT=port?.91:1.01,R=port?5.1:5.7,grp=new T.Group();grp.visible=false;sc.add(grp);
     const A={k,D,n,DY,DT,R,port,items,grp,cards:[]};
     items.forEach((it,j)=>{const src=gsrc(k,it.id),L=lowres(src);let W=port?2.75:5.6,H=W/L.asp;const HM=port?5.0:3.5;if(H>HM){H=HM;W=H*L.asp}
-      const M=.2,MB=.46,cg=new T.Group();
+      const M=.012,MB=.012,cg=new T.Group();
       const slG=new T.ExtrudeGeometry(rrS(W+2*M,H+M+MB,.2),{depth:.1,bevelEnabled:true,bevelThickness:.04,bevelSize:.04,bevelSegments:3,curveSegments:6});slG.translate(0,(M-MB)/2,-.05);
-      const slM=new T.MeshPhysicalMaterial({color:0xffffff,roughness:.08,metalness:0,clearcoat:1,clearcoatRoughness:.05,transparent:true,opacity:.22,envMapIntensity:1.35,depthWrite:false});
+      const slM=new T.MeshPhysicalMaterial({color:0x979fbb,roughness:.08,metalness:0,clearcoat:1,clearcoatRoughness:.05,transparent:true,opacity:.22,envMapIntensity:1.35,depthWrite:false});
       const slab=new T.Mesh(slG,slM);slab.userData.j=j;
-      const u={tA:{value:L.tA},tB:{value:L.tB},uC:{value:0},uG:{value:0},uT:{value:0},uH:{value:0},uF:{value:FROST}};
-      const img=new T.Mesh(new T.PlaneGeometry(W,H),new T.ShaderMaterial({uniforms:T.UniformsUtils.merge([T.UniformsLib.fog,{}]),vertexShader:imgVS,fragmentShader:imgFS,fog:true,toneMapped:false}));
-      Object.assign(img.material.uniforms,u);
-      const lab=new T.Mesh(new T.PlaneGeometry(W+2*M,H+M+MB),new T.MeshBasicMaterial({map:printCard(k,j,it,W,H,M,MB),transparent:true,depthWrite:false,toneMapped:false}));lab.position.set(0,(M-MB)/2,.095);
-      cg.add(img,slab,lab);grp.add(cg);
-      const th=j*DT;cg.position.set(Math.sin(th)*R,-j*DY,Math.cos(th)*R);cg.rotation.set(0,th,(j%2?1:-1)*.018);
-      A.cards.push({cg,img,slab,lab,src,L,W,H,MB,th,y:-j*DY,clar:0,gl:0,hv:0,full:null,base:cg.position.clone()})});
-    /* the extracted archive box crowns the spine */
-    const cas=A3.cassette(k);cas.scale.setScalar(.7);const thc=-DT;cas.position.set(Math.sin(thc)*R*.72,DY*1.02-1.295,Math.cos(thc)*R*.72);cas.rotation.y=thc;grp.add(cas);A.cas=cas;A.casBase=cas.position.clone();
-    const hit=new T.Mesh(new T.PlaneGeometry(4,3),new T.MeshBasicMaterial({visible:false}));hit.position.set(0,1.85,.3);hit.userData.j=-1;cas.add(hit);A.casHit=hit;
-    A.top=DY*1.02+2.8;A.bot=-(n-1)*DY-DY*1.6;
+      const u={tA:{value:L.tA},tB:{value:L.tB},uC:{value:0},uG:{value:0},uT:{value:0},uSize:{value:new T.Vector2(W,H)},uFade:{value:1}};
+      const img=new T.Mesh(new T.PlaneGeometry(W,H),new T.ShaderMaterial({uniforms:u,vertexShader:imgVS,fragmentShader:imgFS,transparent:true,depthWrite:false,toneMapped:false}));
+      img.position.z=.1;
+      cg.add(img,slab);grp.add(cg);
+      const th=j*DT;cg.position.set(Math.sin(th)*R,-j*DY,Math.cos(th)*R);cg.rotation.set(0,th,0);
+      A.cards.push({cg,img,slab,src,L,W,H,MB,th,y:-j*DY,clar:0,gl:0,hv:0,full:null,base:cg.position.clone()})});
+    A.crestHit=spine.hit;
     return BUILT[k]=A}
   /* ---------- state ---------- */
   const S={run:false,A:null,P:null,p:{value:-1,velocity:0},tg:-1,a:null,t:0,last:0,wt:0,ov:0,ovt:0,hov:null,mx:0,my:0,smx:0,smy:0,px:null,py:null,pm:false,drag:null,first:true,el:{}};
@@ -2592,10 +2542,12 @@ function initG3b(){
   const DRAGK=2.0;   /* 触摸拖拽灵敏度：滑过约半个屏幕高度 = 1 张作品 */
   const cl=(x,a,b)=>Math.max(a,Math.min(b,x)),sm=t=>{t=cl(t,0,1);return t*t*t*(t*(t*6-15)+10)},lerp=(a,b,k)=>a+(b-a)*k;
   const ray=new T.Raycaster(),ndc=new T.Vector2(),_v=new V3(),_u=new V3(),_r=new V3(),_c=new V3(),_t=new V3(),UP=new V3(0,1,0);
-  function size(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();pMat.uniforms.uPR.value=R.getPixelRatio()*innerHeight/900}
+  function size(){R.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();spine.ratio.value=R.getPixelRatio()*innerHeight/820}
   addEventListener('resize',()=>{if(G3.ok)size()});size();
-  function showA(A){for(const k in BUILT)BUILT[k].grp.visible=BUILT[k]===A;tintSpine(A.D.acc);pMat.uniforms.uAcc.value.set(A.D.acc);pMat.uniforms.uTop.value=A.top;pMat.uniforms.uSpan.value=A.top-A.bot;
-    spine.position.y=A.top+.6-SPTOP;plI.count=Math.min(SPN,Math.ceil((A.top+.6-A.bot)/SPD))}
+  function showA(A){
+    for(const k in BUILT)BUILT[k].grp.visible=BUILT[k]===A;
+    spine.reset(A.D.acc);
+  }
   /* 移动端优先取挂在视口上的 .ghud-m 副本，桌面仍用 1600×900 画布内的元素 */
   function bindEl(P){const MOB=!!window.ISMOB;
     const q=c=>{const m=MOB?P.querySelector('.ghud-m '+c):null;return m||P.querySelector(c)};
@@ -2603,12 +2555,13 @@ function initG3b(){
     S.el={intro:q('.gintro'),tt:q('.js-tt'),tk:q('.js-tk'),te:q('.js-te'),title:q('.gtitle'),cap:q('.gcap'),cn:q('.js-cn'),cc:q('.js-cc'),cg:q('.js-cg'),
     gn:q('.js-gn'),gg:q('.js-gg'),ge:q('.js-ge'),ticks:qa('.gr-t'),rail:qa('.frail li'),pg:q('.js-pg'),pn:q('.js-pn'),next:q('.gnext'),ovb:q('.js-gov'),mode:q('.js-mode span')}}
   function onActive(a){const A=S.A,E=S.el;if(!A||!E.ticks)return;
+    S.P.classList.toggle('intro-scene',a<0);
     E.intro&&E.intro.classList.toggle('off',a>=0);E.next&&E.next.classList.toggle('on',a===A.n-1);
     const j=Math.max(0,a),it=A.items[j];
     E.ticks.forEach((t,i)=>t.classList.toggle('on',i===a));E.rail.forEach((l,i)=>l.classList.toggle('on',a>=0&&i===it.gi));
     if(E.gn)E.gn.textContent=a<0?'00':pad(a+1);if(E.gg)E.gg.textContent=it.g.cn;if(E.ge)E.ge.textContent=it.g.en;
     const pr=a<0?0:(a+1)/A.n;if(E.pg)E.pg.style.width=(pr*100)+'%';if(E.pn)E.pn.textContent=String(Math.round(pr*100)).padStart(3,'0');
-    if(a>=0){E.tk.textContent=`NO.${A.D.no} — ${pad(a+1)} / ${pad(A.n)}`;E.te.textContent=`${it.g.cn} · ${it.g.en}`;scramble(E.tt,it.cap);
+    if(a>=0){E.tk.textContent=`NO.${A.D.no} — ${pad(a+1)} / ${pad(A.n)}`;E.te.textContent=`${it.g.cn} · ${it.g.en}`;E.tt.textContent=it.cap;
       E.cn.textContent=pad(a+1);E.cc.textContent=it.cap;E.cg.textContent=`${it.g.cn} · ${it.g.en}`;A.cards[a].gl=1;beep(1250,.03,.02);window.VW&&VW.pre&&VW.pre(A.k,a)}}
   function setHover(j){if(j===S.hov)return;S.hov=j;const A=S.A;const t=j===null?'':j===-1?'GO':j===S.a?'VIEW':'GO';window.curHV&&window.curHV(!!t,t);cv.style.cursor=t?'pointer':'default';if(t)beep(1500,.02,.015)}
   function frame(now){
@@ -2616,7 +2569,7 @@ function initG3b(){
     requestAnimationFrame(frame);render(now)}
   function render(now){
     const el=S.last?(now-S.last)/1000:.016,dt=Math.min(Math.max(el,0),.05);S.last=now;S.t+=dt;
-    if(lb.classList.contains('on')||(window.VW&&VW.open&&VW.cover&&!G3.force))return;
+    if(lb.classList.contains('on')||document.getElementById('rainScene')||(window.VW&&VW.open&&VW.cover&&!G3.force))return;
     const A=S.A;if(!A)return;
     if(S.wt&&now-S.wt>170){S.tg=Math.round(S.tg);S.wt=0}
     if(!S.drag)S.tg=cl(S.tg,-1,A.n-1);
@@ -2626,32 +2579,39 @@ function initG3b(){
     if(a!==S.a){S.a=a;onActive(a)}
     if(S.ov>0&&now-S.ovt>420)S.ov=Math.max(0,S.ov-dt*1.2);if(S.el.ovb)S.el.ovb.style.width=(S.ov*100)+'%';
     const settled=Math.abs(p-a)<.06&&Math.abs(v)<.15&&!S.drag;
-    /* camera — pulled further back than the reference so neighbours and spine stay in frame */
-    /* 竖屏时按宽高比把镜头往后拉（上限放宽到 2.2x），保证展板与相邻档案盒都进画 */
-    const asp=innerWidth/innerHeight,Dd=16*Math.max(1,Math.min(2.2,(16/9)/asp)),tan=Math.tan(cam.fov*Math.PI/360),visW=2*Dd*tan*asp;
-    if(sc.fog){sc.fog.near=Dd*1.62;sc.fog.far=Dd*3.88}
-    const th=p*A.DT,f=sm(p+1);_u.set(Math.sin(th),0,Math.cos(th));_r.set(Math.cos(th),0,-Math.sin(th));
-    const rad=lerp(A.R*.72,A.R,f);_c.set(_u.x*rad,-p*A.DY+(1-f)*A.DY*.02,_u.z*rad);
-    /* 桌面把展板往右推给左侧 HUD 留位；手机 HUD 在上下，展板回到画面中心 */
-    const sx=lerp(.275,.075,f)*visW*(window.ISMOB?.16:1);S.smx+=(S.mx-S.smx)*.06;S.smy+=(S.my-S.smy)*.06;
-    _t.copy(_c).addScaledVector(_r,-sx).addScaledVector(UP,.05-(1-f)*.15);
-    cam.position.copy(_t).addScaledVector(_u,Dd).addScaledVector(UP,.9).addScaledVector(_r,S.smx*.55).addScaledVector(UP,-S.smy*.4);
+    // One damped control drives the camera, the rise and the turn.
+    const asp=innerWidth/innerHeight,tan=Math.tan(cam.fov*Math.PI/360);
+    const f=sm(p+1),travel=Math.max(0,p);
+    const Dd=ISMOB?Math.max(12,(A.port?4.7:7.05)/(2*tan*asp)):Math.max(12.3,10.7/(2*tan*asp));
+    const visW=2*Dd*tan*asp,th=travel*A.DT-(ISMOB?0:.065)*f;
+    _u.set(Math.sin(th),0,Math.cos(th));_r.set(Math.cos(th),0,-Math.sin(th));
+    const rad=lerp(3.35,A.R,f),y=-travel*A.DY+(1-f)*5.9;
+    _c.set(_u.x*rad,y,_u.z*rad);
+    const sx=ISMOB?-.026*visW*f:lerp(.276,.042,f)*visW;
+    S.smx+=(S.mx-S.smx)*.06;S.smy+=(S.my-S.smy)*.06;
+    _t.copy(_c).addScaledVector(_r,-sx).addScaledVector(UP,-.14);
+    cam.position.copy(_t).addScaledVector(_u,Dd).addScaledVector(UP,.41-S.smy*.62).addScaledVector(_r,S.smx*.88);
     cam.lookAt(_t);cam.updateMatrixWorld();
-    /* cards */
-    A.cards.forEach((c,j)=>{const me=j===a,tc=me&&settled?1:0;
-      c.clar=tc?Math.min(1,c.clar+dt/.42):c.clar*Math.exp(-dt*11);
-      c.gl=Math.max(c.gl*Math.exp(-dt*9),Math.min(1,Math.abs(v)*(me?.75:.4)));
+    A.cards.forEach((c,j)=>{
+      const distance=Math.abs(j-travel),me=j===a,tc=me&&settled?1:0;
+      c.clar=tc?Math.min(1,c.clar+dt/.36):c.clar*Math.exp(-dt*11);
+      c.gl=Math.max(c.gl*Math.exp(-dt*9),Math.min(1,Math.abs(v)*.65));
       c.hv+=(((S.hov===j)&&!S.drag?1:0)-c.hv)*(1-Math.exp(-dt*12));
-      const U=c.img.material.uniforms;U.uC.value=sm(c.clar);U.uG.value=c.gl;U.uT.value=S.t;U.uH.value=c.hv;
-      c.slab.material.opacity=lerp(.16,.08,sm(c.clar));
-      const fl=Math.sin(S.t*.8+j*1.7)*.05,lift=.42*c.hv;c.cg.position.set(c.base.x+Math.sin(c.th)*lift,c.base.y+fl+lift*.25,c.base.z+Math.cos(c.th)*lift);
-      const sc3=1+.025*c.hv;c.cg.scale.set(sc3,sc3,sc3)});
-    {const cs=A.cas,ch=S.hov===-1?1:0;A.cash=(A.cash||0)+(ch-(A.cash||0))*(1-Math.exp(-dt*10));
-      cs.position.set(A.casBase.x,A.casBase.y+Math.sin(S.t*.9)*.08+A.cash*.25,A.casBase.z);cs.rotation.y=-A.DT+Math.sin(S.t*.35)*.22;}
-    spine.rotation.y=S.t*.03;PU.uT.value=S.t;PU.uY.value=-p*A.DY;pMat.uniforms.uT.value=S.t;
+      const U=c.img.material.uniforms;
+      U.uC.value=sm(c.clar);U.uG.value=c.gl;U.uT.value=S.t;
+      U.uFade.value=sm(f*1.7)*(1-sm((distance-.45)/1.48))*(1-.48*sm((distance-.48)/.52));
+      c.slab.visible=c.img.visible=U.uFade.value>.001;
+      c.slab.material.opacity=(.18+.1*c.hv)*U.uFade.value;
+      c.slab.renderOrder=20-distance*4;c.img.renderOrder=c.slab.renderOrder+.001;
+      const lift=.27*c.hv;
+      c.cg.position.set(c.base.x+Math.sin(c.th)*lift,c.base.y+Math.sin(S.t*.8+j)*.024,c.base.z+Math.cos(c.th)*lift);
+      // Turn side panels partway toward the visitor so their front is visible.
+      c.cg.rotation.y=c.th-.39*cl(j-travel,-1,1);
+      c.cg.scale.setScalar(1+.014*c.hv);
+    });
+    spine.update(S.t,v,f,y,th,dt,S.hov===-1?1:0);
     /* hover pick */
-    if(S.pm&&S.px!==null&&!fx){S.pm=false;ray.setFromCamera(ndc.set(S.px/innerWidth*2-1,-(S.py/innerHeight)*2+1),cam);
-      const hit=ray.intersectObjects([...A.cards.map(c=>c.slab),A.casHit],false)[0];setHover(hit?hit.object.userData.j:null)}
+    if(S.pm&&S.px!==null&&!fx){S.pm=false;setHover(pickAt(S.px,S.py))}
     /* overlays */
     const E=S.el,ss=Math.min(innerWidth/1600,innerHeight/900);
     if(window.ISMOB){/* 手机端标题/说明固定在底部，不跟随展板缩放 */
@@ -2669,25 +2629,34 @@ function initG3b(){
     R.render(sc,cam);S.first=false}
   /* ---------- input ---------- */
   addEventListener('wheel',e=>{if(!G3.on||fx||lb.classList.contains('on')||!S.A||(window.VW&&(VW.open||performance.now()-VW.tc<800)))return;const A=S.A;
-    if(e.deltaY>0&&Math.round(S.p.value)===A.n-1&&S.tg>=A.n-1-1e-3){S.ov=Math.min(1,S.ov+Math.min(.34,Math.abs(e.deltaY)/360));S.ovt=performance.now();
+    if(e.deltaY>0&&Math.round(S.p.value)===A.n-1&&S.tg>=A.n-1-1e-3){
+      if(A.k==='kaleido'){
+        // Ignore residual scroll until the last artwork has come into focus.
+        if(A.cards[A.n-1].clar<.97)return;
+        const pixels=e.deltaY*(e.deltaMode===1?24:e.deltaMode===2?innerHeight:1);
+        S.ov=Math.min(1,S.ov+pixels/72);
+      }else S.ov=Math.min(1,S.ov+Math.min(.34,Math.abs(e.deltaY)/360));
+      S.ovt=performance.now();
       if(S.ov>=1){S.ov=0;S.drag=null;advanceArchive(A.k)}return}
     S.ov=0;S.tg+=Math.sign(e.deltaY)*Math.min(.62,Math.abs(e.deltaY)*.0062);S.wt=performance.now()},{passive:true});
   /* 触摸没有 hover，点开展板要靠松手位置的射线拾取 */
-  const pickAt=(x,y)=>{const A=S.A;if(!A)return null;ray.setFromCamera(ndc.set(x/innerWidth*2-1,-(y/innerHeight)*2+1),cam);
-    const hit=ray.intersectObjects([...A.cards.map(c=>c.slab),A.casHit],false)[0];return hit?hit.object.userData.j:null};
+  function pickAt(x,y){const A=S.A;if(!A)return null;ray.setFromCamera(ndc.set(x/innerWidth*2-1,-(y/innerHeight)*2+1),cam);
+    const hit=ray.intersectObjects([...A.cards.filter(c=>c.img.material.uniforms.uFade.value>.15).map(c=>c.slab),...(A.crestHit.parent.visible?[A.crestHit]:[])],false)[0];return hit?hit.object.userData.j:null};
   cv.addEventListener('pointermove',e=>{S.mx=e.clientX/innerWidth-.5;S.my=e.clientY/innerHeight-.5;if(e.pointerType==='mouse'){S.px=e.clientX;S.py=e.clientY;S.pm=true}
     if(S.drag){const dy=e.clientY-S.drag.y;S.drag.m=Math.max(S.drag.m,Math.abs(dy));
       /* 灵敏度按屏高比例算（滑过约半个屏 ≈ 1 张），不再用固定 px 系数，否则手机上一下就飞几张；
          单次拖拽位移封顶 ±1.8 张，想走远就连滑几次 —— 就是网页滚轮的手感 */
       S.tg=cl(S.drag.t0-dy*(DRAGK/innerHeight),S.drag.t0-1.8,S.drag.t0+1.8);
       /* 已到末张仍继续上滑 → 累积越界进度，走和滚轮一样的「下一份档案 / 感谢页」 */
-      if(S.A&&S.tg>=S.A.n-1-1e-3&&dy<0){S.ov=Math.min(1,S.ov+Math.abs(dy)/innerHeight*.5);S.ovt=performance.now();
+      if(S.A&&S.tg>=S.A.n-1-1e-3&&dy<0){
+        S.ov=S.A.k==='kaleido'?(S.drag.atEnd?Math.min(1,-dy/90):0):Math.min(1,S.ov+Math.abs(dy)/innerHeight*.5);
+        S.ovt=performance.now();
         if(S.ov>=1){S.ov=0;S.drag=null;advanceArchive(S.A.k);return}}
       /* 用 110ms 滑动窗口记录轨迹，松手时取平均速度算惯性 —— 瞬时速度会被合并的事件放大好几倍 */
       const nt=performance.now(),H=S.drag.h||(S.drag.h=[]);H.push([nt,e.clientY]);
       while(H.length>1&&nt-H[0][0]>110)H.shift()}});
   cv.addEventListener('pointerleave',()=>{S.px=null;setHover(null)});
-  cv.addEventListener('pointerdown',e=>{if(fx)return;S.drag={y:e.clientY,t0:S.tg,m:0,h:[[performance.now(),e.clientY]]};cv.setPointerCapture(e.pointerId)});
+  cv.addEventListener('pointerdown',e=>{if(fx)return;S.drag={y:e.clientY,t0:S.tg,atEnd:S.A&&S.A.cards[S.A.n-1].clar>.96,m:0,h:[[performance.now(),e.clientY]]};cv.setPointerCapture(e.pointerId)});
   const up=e=>{const d=S.drag;S.drag=null;if(!d)return;
     if(d.m<9){/* 轻点：先取 hover（鼠标），触摸则用落点射线 */
       S.tg=Math.round(S.tg);const j=(e.pointerType==='mouse'&&S.hov!==null&&S.hov!==undefined)?S.hov:pickAt(e.clientX,e.clientY);
@@ -2700,11 +2669,10 @@ function initG3b(){
     if(S.A)S.tg=cl(S.tg,-1,S.A.n-1);S.wt=performance.now()};
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',()=>{S.drag=null;S.tg=Math.round(S.tg)});
   /* ---------- API ---------- */
-  G3.prepare=k=>{const A=build(k);[...A.cards.map(c=>c.L.tA),...A.cards.map(c=>c.L.tB),...A.cards.map(c=>c.lab.material.map)].forEach(t=>R.initTexture(t))};
+  G3.prepare=k=>{const A=build(k);[...A.cards.map(c=>c.L.tA),...A.cards.map(c=>c.L.tB)].forEach(t=>R.initTexture(t))};
   G3.mount=(k,P)=>{const A=build(k);if(S.A&&S.A!==A)S.A.cards.forEach(c=>{if(c.full){c.full.dispose&&c.full.dispose();c.full=null;c.img.material.uniforms.tA.value=c.L.tA}});
-    S.A=A;S.P=P;G3.k=k;bindEl(P);showA(A);S.p.value=-1;S.p.velocity=0;S.tg=-1;S.a=null;S.ov=0;S.hov=undefined;window.curHV&&window.curHV(false);S.first=true;A.cards.forEach(c=>{c.clar=0;c.gl=0;c.hv=0});
+    P.style.setProperty('--project',A.D.acc);S.A=A;S.P=P;G3.k=k;bindEl(P);showA(A);S.p.value=-1;S.p.velocity=0;S.tg=-1;S.a=null;S.ov=0;S.hov=undefined;window.curHV&&window.curHV(false);S.first=true;A.cards.forEach(c=>{c.clar=0;c.gl=0;c.hv=0});
     if(S.el.mode)S.el.mode.textContent='GRID VIEW';P.querySelectorAll('.js-mode b').forEach(b=>b.textContent='▦');
-    setTimeout(()=>{scramble(P.querySelector('.js-gno'),A.D.no);scramble(P.querySelector('.js-gt'),A.D.cn)},140);
     G3.on=true;size();render(performance.now());if(!S.run){S.run=true;S.last=0;requestAnimationFrame(frame)}if(!fx)G3.hires()};
   /* 手机端不换原图：lowres 的 640px 板片在手机屏上已经够清晰，避免 40 张原图把显存吃满 */
   G3.hires=()=>{if(!window.ISMOB)S.hq=true};

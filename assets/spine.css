@@ -1,0 +1,51 @@
+/* The night palette is scoped to the 3D gallery; grid and resume stay on paper. */
+#file.g3{
+  --ink:#f5f2ef;color:var(--ink);
+  background:radial-gradient(58% 72% at 95% 10%,#14292c 0%,transparent 86%),
+    radial-gradient(68% 72% at 45% 108%,#2a1842,transparent 94%),#090c12;
+}
+#file.g3 .fpage{--acc:color-mix(in srgb,var(--project) 68%,white)}
+#file.g3 .fst{ text-shadow:0 1px 6px #090c12 }
+#file.g3 .flbl{display:none}
+#file.g3 .fpage::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(90deg,#0a0c13fa 0%,#0a0c13d9 16%,transparent 32%,transparent 85%,#090d1459),
+     linear-gradient(#070a1299,transparent 26%,transparent 80%,#080910ae);
+}
+#file.g3 .fpage.intro-scene::before{
+  background:linear-gradient(90deg,#090c12 0%,#0c1018ed 34%,#10141dc4 55%,transparent 72%),
+    linear-gradient(#080b11aa,transparent 25%,transparent 82%,#080910cf)
+}
+#file.g3 .fnav .js-mode,#file.g3 .d-back kbd,#file.g3 .gcap i{border-color:#ffffff61;color:#edeef6}
+#file.g3 .gintro .gi-ln i{width:505px;background:#ffffff55}
+#file.g3 :is(.gi-k,.fh-c,.fno span,.gi-f dt,.gi-s,.fpn,.cfl,.cfr,.cfm,.gcap em,.gr-t i,.gr-r span){color:#aeb4c7}
+#file.g3 :is(.gi-ab,.gr-r p,.gcap,.gtitle p,.gtitle h3){color:#f2f0f5;text-shadow:0 1px 9px #090b16}
+#file.g3 .gtitle h3{font-size:34px;letter-spacing:.06em}
+#file.g3 .gcap{padding:8px 14px;background:#090c16b5;border-radius:4px}
+#file.g3 .gintro .gi-f{border-top:1px solid #ffffff5c}
+#file.g3 .frail{width:243px}
+#file.g3 .frail ol,#file.g3 .frail li{border-color:#ffffff30}
+#file.g3 .frail li:not(.on):not(:hover){color:#aaaebd}
+#file.g3 .fprog{background-image:repeating-linear-gradient(90deg,#ffffff6e 0 1px,transparent 1px 9px)}
+#file.g3 .gr-t:not(.on){background:#ffffff80}
+#file.g3 .gnext button{color:#f1f2fb;background:#161724cb;border-color:#ffffff4a}
+#file.g3 .gnext .gn-k{color:#e0dce9}
+#file.g3 .gnext .gn-k i{color:var(--acc)}
+#file.g3 .gnext .gn-b{background:#ffffff42}
+#file.g3 .gnext .gn-b i{background:var(--acc)}
+#file.g3 .fpage:not(.intro-scene) .fno{display:none}
+#file.g3 .fpage:not(.intro-scene) .frail{top:545px}
+#file.g3 .fpage:not(.intro-scene) .brand{scale:.78;transform-origin:left top}
+@media(max-width:900px),(max-aspect-ratio:1/1){
+ #file.g3 .fpage::before,#file.g3 .fpage.intro-scene::before{background:linear-gradient(#0a0c14ed,transparent 35%,transparent 66%,#090914e8 92%)}
+ #file.g3 .ghud-m .gtitle h3{font-size:18px}
+ #file.g3 .gm-back{background:#0c111b99;color:white;border-color:#fff6}
+ #file.g3 .gm-bot .gcap{padding:0;background:none}
+ #file.g3 .gm-bot .gcap i{display:none}
+ #file.g3 .gm-side .gr-r{filter:drop-shadow(0 1px 3px #080811)}
+}
+#file.g3 .intro-scene .gm-bot{visibility:hidden}
+#file.g3 .fpage:not(.intro-scene) .gr-r{background:#0e101883;padding:5px 7px;backdrop-filter:blur(6px)}
+#file.g3 .fpage:not(.intro-scene) .gruler .gr-w{top:106px}
+#file.g3 .fst .gintro .gi-t{flex-wrap:wrap;gap:10px 20px}
+#file.g3 .fst .gintro .gi-t h1{font-size:42px}

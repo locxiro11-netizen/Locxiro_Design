@@ -54,7 +54,7 @@ function showRain(next, proceed){
     clear.style.maskImage=`radial-gradient(circle at ${x}px ${y}px,#0008 1vmin,transparent 36vmin)`;
   }
   // Sample the pen trajectory once. Each pass clears a soft-edged channel
-  // through the condensation, with a narrow ridge of water below it.
+  // through the condensation, tapering as the finger lifts.
   const ink=writing.getContext('2d');
   let marks,at,started;
   function prepareWriting(scale){
@@ -75,11 +75,12 @@ function showRain(next, proceed){
     for(const path of dialog.querySelectorAll('.mist-note path')){
       const transform=matrix.multiply(view.multiply(path.getScreenCTM()));
       const length=path.getTotalLength(),thin=path.classList.contains('drips');
-      const radius=thin?1.2:path.classList.contains('sketch')?3:4.9+.65*Math.sin(time);
+      const radius=thin ? .92 :path.classList.contains('sketch')?2.1:3.25+.36*Math.sin(time);
       for(let i=0;i<=Math.ceil(length);i++){
         const p=transform.transformPoint(path.getPointAtLength(i));
-        const pressure=.9+.12*Math.sin(i*.14+time)+.08*Math.cos(i*.55);
-        marks.push({x:p.x+unit*.65*Math.sin(i*.17),y:p.y+unit*.7*Math.cos(i*.13),
+        const lift=Math.min(1,Math.max(0,length-i)/Math.min(13,length*.35));
+        const pressure=(.96+.10*Math.sin(i*.09+time))*(.51+.49*lift);
+        marks.push({x:p.x+unit*.54*Math.sin(i*.12),y:p.y+unit*.57*Math.cos(i*.11),
           r:radius*unit*pressure,time:time+i*(thin?5:.34)});
       }
       time+=length*(thin?5:.34)+7;
@@ -91,10 +92,6 @@ function showRain(next, proceed){
   function trace(now){
     while(at<marks.length&&(reduced||marks[at].time<=now-started)){
       const {x,y,r}=marks[at++];
-      ink.save();
-      ink.fillStyle='#faffff65';
-      ink.beginPath();ink.arc(x,y+r*.26,r*1.08,0,Math.PI*2);ink.fill();
-      ink.restore();
       ink.beginPath();ink.arc(x,y,r,0,Math.PI*2);ink.fill();
     }
   }
