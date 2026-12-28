@@ -27,6 +27,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 -->
 <head>
+<link rel="stylesheet" href="assets/rain.css">
 <link rel="icon" href="data:,">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -1266,6 +1267,7 @@ body.introing .cur,body.introing .cur-r,body.mv.introing .cur,body.mv.introing .
 <div class="grain"></div>
 <i class="vtag">LTY ARCHIVE OS · v36 · 2026.12.07</i>
 
+<script src="assets/rain.js"></script>
 <script src="data/works.js"></script>
 <script src="data/resume.js"></script>
 <script src="assets/three.min.js"></script>
@@ -2338,7 +2340,7 @@ function renderFile(k){
   const TICKS=(()=>{let o='',j=0;const N=d.count;d.groups.forEach((g,gi)=>g.items.forEach((it,ii)=>{o+=`<i class="gr-t pe" data-j="${j}" style="top:${(N>1?j/(N-1)*100:0).toFixed(2)}%">${ii===0?`<i>${pad(gi+1)}</i>`:''}</i>`;j++}));return o})();
   const GNEXT=(m)=>i===ORDER.length-1
     ?`<div class="${m?'':'abs '}gnext g3o" style="--nc:var(--acc)"><button data-act="thanks"><div class="gn-k"><span>${m?'END OF ARCHIVE':'END OF ARCHIVE · ALL FILES READ'}</span><i>继续${m?'上滑':'向下滚动'} ↓</i></div><div class="gn-t">THANKS FOR WATCHING<em>感谢观看</em></div><div class="gn-b"><i class="js-gov"></i></div></button></div>`
-    :`<div class="${m?'':'abs '}gnext g3o" style="--nc:${nd.acc}"><button data-go="${next}"><div class="gn-k"><span>NEXT FILE · NO.${nd.no}</span><i>继续${m?'上滑':'向下滚动'} ↓</i></div><div class="gn-t">${nd.cn}<em>${nd.en}</em></div><div class="gn-b"><i class="js-gov"></i></div></button></div>`;
+    :`<div class="${m?'':'abs '}gnext g3o" style="--nc:${nd.acc}"><button data-go="${next}"><div class="gn-k"><span>${k==='kaleido'?'END SCENE · 雨幕':'NEXT FILE · NO.'+nd.no}</span><i>继续${m?'上滑':'向下滚动'} ↓</i></div><div class="gn-t">${k==='kaleido'?'雨中定格':nd.cn}<em>${k==='kaleido'?'KALEIDO':nd.en}</em></div><div class="gn-b"><i class="js-gov"></i></div></button></div>`;
   const bg=window.fBgUrl,P=document.createElement('div');P.className='fpage pre lz';P.dataset.k=k;
   P.innerHTML=`
   <div class="fbg${bg?' has':''}"><i class="fbg-i" style="${bg?`background-image:url(${bg})`:''}"></i><i class="fveil"></i></div>
@@ -2408,7 +2410,7 @@ function renderFile(k){
   P.querySelectorAll('[data-act="mode"]').forEach(b=>b.onclick=()=>window.G3&&G3.toggle());
   P.querySelectorAll('[data-act="thanks"]').forEach(b=>b.onclick=()=>openThanks());
   P.querySelectorAll('.gr-t').forEach(t=>t.onclick=()=>window.G3&&G3.go(+t.dataset.j));
-  P.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>openFile(b.dataset.go));
+  P.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>k==="kaleido"&&b.closest(".gnext,.fnx")?advanceArchive(k):openFile(b.dataset.go));
   const secEls=[...P.querySelectorAll('.fg')],rail=[...P.querySelectorAll('.frail li')],spines=[...P.querySelectorAll('.fin.lb')];
   const toSec=id=>{if(window.G3&&G3.on&&G3.k===k){G3.toGroup(+id.slice(1));return}const el=P.querySelector('#'+id),s=Math.min(innerWidth/1600,innerHeight/900);if(!el)return;el.style.contentVisibility='visible';sc.scrollTo({top:sc.scrollTop+el.getBoundingClientRect().top-sc.getBoundingClientRect().top-160*s,behavior:'smooth'});beep(1200,.03,.02)};
   P.querySelectorAll('[data-to]').forEach(b=>b.onclick=()=>toSec(b.dataset.to));
@@ -2437,6 +2439,13 @@ function closeFile(){shutter('FILE SEALED',()=>show('cabinet'))}
 /* ================= WORKS · 3D SPINE GALLERY =================
    Layout & motion idea after reverieach/rhine-lab-art (spine + glass exhibit plates).
    Implementation, shaders and palette are original to this page. */
+function advanceArchive(k){
+  const i=ORDER.indexOf(k);
+  if(i===ORDER.length-1)return openThanks();
+  const next=ORDER[i+1],go=()=>openFile(next);
+  if(k==='kaleido')showRain(DATA[next],go);
+  else go();
+}
 window.G3={ok:false,on:false,mode3:true,k:null,ready:null};
 let _g3res;G3.ready=new Promise(r=>_g3res=r);
 /* 移动端口径：手机/窄屏同样跑 3D 脊柱展廊，只做性能与 HUD 降级，不改视觉语言 */
@@ -2661,7 +2670,7 @@ function initG3b(){
   /* ---------- input ---------- */
   addEventListener('wheel',e=>{if(!G3.on||fx||lb.classList.contains('on')||!S.A||(window.VW&&(VW.open||performance.now()-VW.tc<800)))return;const A=S.A;
     if(e.deltaY>0&&Math.round(S.p.value)===A.n-1&&S.tg>=A.n-1-1e-3){S.ov=Math.min(1,S.ov+Math.min(.34,Math.abs(e.deltaY)/360));S.ovt=performance.now();
-      if(S.ov>=1){S.ov=0;const i=ORDER.indexOf(A.k);if(i===ORDER.length-1)openThanks();else openFile(ORDER[mod(i+1,NARCH)])}return}
+      if(S.ov>=1){S.ov=0;S.drag=null;advanceArchive(A.k)}return}
     S.ov=0;S.tg+=Math.sign(e.deltaY)*Math.min(.62,Math.abs(e.deltaY)*.0062);S.wt=performance.now()},{passive:true});
   /* 触摸没有 hover，点开展板要靠松手位置的射线拾取 */
   const pickAt=(x,y)=>{const A=S.A;if(!A)return null;ray.setFromCamera(ndc.set(x/innerWidth*2-1,-(y/innerHeight)*2+1),cam);
@@ -2673,7 +2682,7 @@ function initG3b(){
       S.tg=cl(S.drag.t0-dy*(DRAGK/innerHeight),S.drag.t0-1.8,S.drag.t0+1.8);
       /* 已到末张仍继续上滑 → 累积越界进度，走和滚轮一样的「下一份档案 / 感谢页」 */
       if(S.A&&S.tg>=S.A.n-1-1e-3&&dy<0){S.ov=Math.min(1,S.ov+Math.abs(dy)/innerHeight*.5);S.ovt=performance.now();
-        if(S.ov>=1){S.ov=0;const i=ORDER.indexOf(S.A.k);if(i===ORDER.length-1)openThanks();else openFile(ORDER[mod(i+1,NARCH)]);return}}
+        if(S.ov>=1){S.ov=0;S.drag=null;advanceArchive(S.A.k);return}}
       /* 用 110ms 滑动窗口记录轨迹，松手时取平均速度算惯性 —— 瞬时速度会被合并的事件放大好几倍 */
       const nt=performance.now(),H=S.drag.h||(S.drag.h=[]);H.push([nt,e.clientY]);
       while(H.length>1&&nt-H[0][0]>110)H.shift()}});
@@ -2701,7 +2710,7 @@ function initG3b(){
   G3.hires=()=>{if(!window.ISMOB)S.hq=true};
   G3.stop=()=>{S.run=false;G3.on=false};
   G3.go=j=>{if(!S.A)return;S.tg=cl(Math.round(j),-1,S.A.n-1);S.ov=0};
-  G3.step=d=>{if(!S.A)return;const A=S.A,c=Math.round(S.tg);if(d>0&&c>=A.n-1){S.ov=Math.min(1,S.ov+.5);S.ovt=performance.now();if(S.ov>=1){S.ov=0;const i=ORDER.indexOf(A.k);if(i===ORDER.length-1)openThanks();else openFile(ORDER[mod(i+1,NARCH)])}return}G3.go(c+d)};
+  G3.step=d=>{if(!S.A)return;const A=S.A,c=Math.round(S.tg);if(d>0&&c>=A.n-1){S.ov=Math.min(1,S.ov+.5);S.ovt=performance.now();if(S.ov>=1){S.ov=0;S.drag=null;advanceArchive(A.k)}return}G3.go(c+d)};
   G3.toGroup=gi=>{if(!S.A)return;const j=S.A.items.findIndex(it=>it.gi===gi);if(j>=0)G3.go(j)};
   G3.open=()=>{if(S.A&&S.a>=0)openLB(S.A.k,S.a);else G3.go(0)};
   G3.toggle=()=>{const V=$('#file'),P=window.curP;if(!G3.ok||!P||cur!=='file'||fx)return;
