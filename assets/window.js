@@ -1,6 +1,6 @@
 // Resume only. The city and condensation remain still while the rivulets
 // share the ribbon's clock, so no extra render loop survives a view change.
-function resumeWindow(scene,glass){
+function resumeWindow(scene,glass,clearTrails=false){
   const sky=scene.getContext('2d'),pane=glass.getContext('2d');
   let seed=37;
   const random=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
@@ -17,7 +17,13 @@ function resumeWindow(scene,glass){
     grad.addColorStop(0,color);grad.addColorStop(1,color+'00');
     g.globalAlpha=power;g.fillStyle=grad;g.fillRect(x-r,y-r,r*2,r*2);g.globalAlpha=1;
   }
+  // Record the same skyline before diffusing each layer through the mist.
+  const sharp=clearTrails?canvas(1280,720).getContext('2d'):null;
   function composite(blur){
+    if(sharp){
+      sharp.filter='blur(1.4px)';
+      sharp.drawImage(plate,-80,-80);
+    }
     if('filter' in ctx){
       ctx.filter='blur('+blur+'px)';
       ctx.drawImage(plate,-80,-80);
@@ -87,6 +93,11 @@ function resumeWindow(scene,glass){
   shade.addColorStop(0,'#09172522');shade.addColorStop(.53,'#09132566');shade.addColorStop(1,'#050e1dde');
   ctx.fillStyle=shade;ctx.fillRect(0,0,1280,720);
 
+  if(sharp){
+    sharp.filter='none';
+    sharp.fillStyle=shade;sharp.fillRect(0,0,1280,720);
+    sharp.fillStyle='#071c3338';sharp.fillRect(0,0,1280,720);
+  }
   // A dark upper meniscus, inverted horizon and bright lower lip. Slightly
   // different outlines keep larger drops from looking like circular dots.
   function lens(lean){
@@ -112,7 +123,47 @@ function resumeWindow(scene,glass){
     data.data.set([v,v,v,random()*13],i);
   }
   noise.putImageData(data,0,0);
-  let w,h,scale,runs;
+  let w,h,scale,runs,clearView;
+  const trails=[];
+  function drop(x,y){
+    const r=3+Math.random()*4.6;
+    return {x,y,r,bead:pick(beads),p:Math.random()*10,v:0,wait:Math.random()*1.65,slide:0};
+  }
+  function fall(x,dt,now){
+    // Preserve the path even after a drop stops or falls off the window.
+    for(let i=0;i<runs.length;i++){
+      const d=runs[i];
+      if(d.wait>0){
+        d.wait-=dt;
+        if(d.wait<=0){d.slide=.24+Math.random()*1.14;d.speed=d.r*(16+Math.random()*30)}
+      }else if((d.slide-=dt)<=0)d.wait=.12+Math.random()*2.6;
+      d.v+=((d.wait>0?0:d.speed)-d.v)*(1-Math.exp(-dt*(d.wait>0?17:6)));
+      const y=d.y+d.v*dt;
+      const a=d.x+(y-d.y)*(.065*Math.sin(y*.058+d.p)+.038*Math.sin(y*.13));
+      if(y-d.y>.015){
+        const prev=trails[trails.length-1];
+        if(!prev||now-prev.time>.065)trails.push({time:now,paths:[]});
+        trails[trails.length-1].paths.push([d.x,d.y,a,y,d.r]);
+      }
+      d.x=a;d.y=y;
+      if(y>h+12)runs[i]=drop(Math.random()*w,Math.random()<.55?-8:Math.random()*h*.7);
+    }
+    while(trails.length&&now-trails[0].time>2.4)trails.shift();
+    x.lineCap='round';x.strokeStyle=clearView;
+    for(const batch of trails){
+      const fade=(1-(now-batch.time)/2.4)**1.65;
+      for(const [a,b,u,v,r] of batch.paths){
+        x.beginPath();x.moveTo(a,b);x.lineTo(u,v);
+        x.globalAlpha=.22*fade;x.lineWidth=r*2.65*fade+r*.7;x.stroke();
+        x.globalAlpha=.86*fade;x.lineWidth=r*(.72+1.16*fade);x.stroke();
+      }
+    }
+    for(const d of runs){
+      const height=d.r*(2.45+d.v*.003);
+      x.globalAlpha=.96;
+      x.drawImage(d.bead,d.x-d.r,d.y-height*.56,2*d.r,height);
+    }
+  }
   function resize(pw,ph){
     seed=237;
     for(const layer of [scene,glass]){layer.width=pw;layer.height=ph}
@@ -137,6 +188,13 @@ function resumeWindow(scene,glass){
         pane.drawImage(beads[j%3],a+dx,b+dy,r*2,r*2.45);
       }
     }
+    if(sharp){
+      clearView=sky.createPattern(sharp.canvas,'no-repeat');
+      clearView.setTransform(new DOMMatrix().translate((pw-1280*fit)/(2*scale),(ph-720*fit)/(2*scale)).scale(fit/scale));
+      trails.length=0;
+      runs=Array.from({length:34},(_,i)=>drop((i+Math.random())*w/34,Math.random()*h));
+      return;
+    }
     runs=Array.from({length:29},(_,i)=>({
       x:(i+random())*w/29,y:random(),p:random()*10,r:2+random()*4.3,
       speed:24+random()*75,bead:pick(beads)
@@ -144,6 +202,7 @@ function resumeWindow(scene,glass){
   }
   function draw(x,dt,seconds){
     x.save();x.setTransform(scale,0,0,scale,0,0);
+    if(sharp){fall(x,dt,seconds);x.restore();return}
     for(const d of runs){
       const v=d.speed*(.035+2.7*(.5+.5*Math.sin(seconds*2.3+d.p))**3);
       d.y=(d.y+dt*v/(h+180))%1;
