@@ -2681,7 +2681,56 @@ function initG3b(){
   sc.add(new T.HemisphereLight('#fff8ef','#9c8b74',.7));
   const key=new T.DirectionalLight('#fff2e2',1.25);key.position.set(-9,14,12);sc.add(key);
   const rim=new T.DirectionalLight('#ffffff',.55);rim.position.set(10,5,-9);sc.add(rim);
-  const rrS=(w,h,r)=>{const s=new T.Shape(),x=-w/2,y=-h/2;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s};
+  // Revolve a machined cross section around the rounded artwork perimeter.
+  // One continuous polished bevel, flush with the artwork.
+  const frameCache=new Map(),frameRadius=.068;
+  function silverFrame(w,h){
+    const id=w+':'+h;
+    if(frameCache.has(id))return frameCache.get(id);
+    const section=[
+      [-.002,.099,.22],[.005,.101,.46],[.012,.1,.96],
+      [.019,.095,.88],[.022,.087,.56],[.022,.035,.37],
+      [.019,.026,.69],[.012,.022,.46],[-.002,.021,.12]
+    ];
+    const pos=[],colors=[],indices=[],segments=12,stride=4*(segments+1);
+    section.forEach(([offset,z,k],row)=>{
+      for(let corner=0;corner<4;corner++){
+        const x=(corner===0||corner===3?1:-1)*(w/2-frameRadius),y=(corner<2?1:-1)*(h/2-frameRadius);
+        for(let i=0;i<=segments;i++){
+          const a=(corner+i/segments)*Math.PI/2,r=frameRadius+offset;
+          pos.push(x+r*Math.cos(a),y+r*Math.sin(a),z);
+          colors.push(k*.84,k*.91,k);
+          if(row){
+            const n=pos.length/3-1,m=(n+1)%stride+row*stride;
+            indices.push(n-stride,n,m,m,m-stride,n-stride);
+          }
+        }
+      }
+    });
+    const geo=new T.BufferGeometry();
+    geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+    geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+    geo.setIndex(indices);geo.computeVertexNormals();frameCache.set(id,geo);
+    return geo;
+  }
+  function silverFinish(){
+    const mat=new T.MeshStandardMaterial({vertexColors:true,metalness:.96,roughness:.145,
+      envMapIntensity:.068,transparent:true,depthWrite:false});
+    // Narrow softboxes reflected by the curved outer rail, in camera space.
+    mat.onBeforeCompile=shader=>{
+      shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
+        vec3 ray=reflect(-normalize(vViewPosition),normal);
+        float band=ray.x*.58+ray.y*.81+ray.z*.22;
+        float sweep=sin(dot(vViewPosition.xy,vec2(1.28,1.6))+band*7.+ray.x*3.);
+        float strip=exp(-pow(abs(band-.26)*17.,2.))+exp(-pow(abs(band+.49)*26.,2.));
+        float sky=.1+.42*smoothstep(-.45,.65,ray.y);
+        float glint=pow(max(0.,sweep),10.);
+        outgoingLight=outgoingLight*.36+diffuseColor.rgb*(vec3(.76,.88,1.)*sky*(.54+.44*sweep)+vec3(1.6,1.72,2.)*(strip+2.1*glint));
+        #include <opaque_fragment>
+      `);
+    };
+    return mat;
+  }
   const spine=archiveSpine(T,sc,ISMOB);
   /* ---------- exhibit plates ---------- */
   const IMGC={},LOC={};
@@ -2701,8 +2750,8 @@ function initG3b(){
     uniform vec2 uSize;
     varying vec2 vUv;
     void main(){
-      vec2 q=abs(vUv-.5)*uSize-uSize*.5+.14;
-      float d=length(max(q,0.))+min(max(q.x,q.y),0.)-.14;
+      vec2 q=abs(vUv-.5)*uSize-uSize*.5+${frameRadius};
+      float d=length(max(q,0.))+min(max(q.x,q.y),0.)-${frameRadius};
       if(d>.0)discard;
       vec2 uv=vUv;
       float wave=sin(uv.y*37.+uT*2.)+sin(uv.y*13.-uT*1.7);
@@ -2722,13 +2771,12 @@ function initG3b(){
     const n=items.length,DY=port?2.55:1.52,DT=port?.91:1.01,R=port?5.1:5.7,grp=new T.Group();grp.visible=false;sc.add(grp);
     const A={k,D,n,DY,DT,R,port,items,grp,cards:[]};
     items.forEach((it,j)=>{const src=gsrc(k,it.id),L=lowres(src);let W=port?2.75:5.6,H=W/L.asp;const HM=port?5.0:3.5;if(H>HM){H=HM;W=H*L.asp}
-      const M=.012,MB=.012,cg=new T.Group();
-      const slG=new T.ExtrudeGeometry(rrS(W+2*M,H+M+MB,.2),{depth:.1,bevelEnabled:true,bevelThickness:.04,bevelSize:.04,bevelSegments:3,curveSegments:6});slG.translate(0,(M-MB)/2,-.05);
-      const slM=new T.MeshPhysicalMaterial({color:0x979fbb,roughness:.08,metalness:0,clearcoat:1,clearcoatRoughness:.05,transparent:true,opacity:.22,envMapIntensity:1.35,depthWrite:false});
+      const MB=.022,cg=new T.Group();
+      const slG=silverFrame(W,H),slM=silverFinish();
       const slab=new T.Mesh(slG,slM);slab.userData.j=j;
       const u={tA:{value:L.tA},tB:{value:L.tB},uC:{value:0},uG:{value:0},uT:{value:0},uSize:{value:new T.Vector2(W,H)},uFade:{value:1}};
       const img=new T.Mesh(new T.PlaneGeometry(W,H),new T.ShaderMaterial({uniforms:u,vertexShader:imgVS,fragmentShader:imgFS,transparent:true,depthWrite:false,toneMapped:false}));
-      img.position.z=.1;
+      img.position.z=.1;img.userData.j=j;
       cg.add(img,slab);grp.add(cg);
       const th=j*DT;cg.position.set(Math.sin(th)*R,-j*DY,Math.cos(th)*R);cg.rotation.set(0,th,0);
       A.cards.push({cg,img,slab,src,L,W,H,MB,th,y:-j*DY,clar:0,gl:0,hv:0,full:null,base:cg.position.clone()})});
@@ -2799,7 +2847,7 @@ function initG3b(){
       U.uC.value=sm(c.clar);U.uG.value=c.gl;U.uT.value=S.t;
       U.uFade.value=sm(f*1.7)*(1-sm((distance-.45)/1.48))*(1-.48*sm((distance-.48)/.52));
       c.slab.visible=c.img.visible=U.uFade.value>.001;
-      c.slab.material.opacity=(.18+.1*c.hv)*U.uFade.value;
+      c.slab.material.opacity=Math.pow(U.uFade.value,.52);
       c.slab.renderOrder=20-distance*4;c.img.renderOrder=c.slab.renderOrder+.001;
       const lift=.27*c.hv;
       c.cg.position.set(c.base.x+Math.sin(c.th)*lift,c.base.y+Math.sin(S.t*.8+j)*.024,c.base.z+Math.cos(c.th)*lift);
@@ -2839,7 +2887,7 @@ function initG3b(){
     S.ov=0;S.tg+=Math.sign(e.deltaY)*Math.min(.62,Math.abs(e.deltaY)*.0062);S.wt=performance.now()},{passive:true});
   /* 触摸没有 hover，点开展板要靠松手位置的射线拾取 */
   function pickAt(x,y){const A=S.A;if(!A)return null;ray.setFromCamera(ndc.set(x/innerWidth*2-1,-(y/innerHeight)*2+1),cam);
-    const hit=ray.intersectObjects([...A.cards.filter(c=>c.img.material.uniforms.uFade.value>.15).map(c=>c.slab),...(A.crestHit.parent.visible?[A.crestHit]:[])],false)[0];return hit?hit.object.userData.j:null};
+    const hit=ray.intersectObjects([...A.cards.filter(c=>c.img.material.uniforms.uFade.value>.15).flatMap(c=>[c.img,c.slab]),...(A.crestHit.parent.visible?[A.crestHit]:[])],false)[0];return hit?hit.object.userData.j:null};
   cv.addEventListener('pointermove',e=>{S.mx=e.clientX/innerWidth-.5;S.my=e.clientY/innerHeight-.5;if(e.pointerType==='mouse'){S.px=e.clientX;S.py=e.clientY;S.pm=true}
     if(S.drag){const dy=e.clientY-S.drag.y;S.drag.m=Math.max(S.drag.m,Math.abs(dy));
       /* 灵敏度按屏高比例算（滑过约半个屏 ≈ 1 张），不再用固定 px 系数，否则手机上一下就飞几张；
