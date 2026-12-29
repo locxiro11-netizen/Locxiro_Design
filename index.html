@@ -1322,6 +1322,7 @@ body.introing .cur,body.introing .cur-r,body.mv.introing .cur,body.mv.introing .
 <i class="vtag">LTY ARCHIVE OS · v36 · 2026.12.07</i>
 
 <script src="assets/vertebra.js"></script>
+<script src="assets/tide.js"></script>
 <script src="assets/spine.js"></script>
 <script src="assets/rain.js"></script>
 <script src="assets/window.js"></script>
@@ -2411,6 +2412,19 @@ window.A3={ok:false,ry:0,rx:0};
     const tx=txOf(k),lb=new T.Mesh(new T.PlaneGeometry(.99,.46),new T.MeshBasicMaterial({map:tx.t1,toneMapped:false,transparent:true,depthWrite:false}));lb.position.set(-1.36,3.04,.255);g.add(lb);
     const lt=new T.Mesh(new T.PlaneGeometry(.11,1.03),new T.MeshBasicMaterial({map:tx.t2,color:new T.Color('#9b9488'),alphaTest:.5,side:T.DoubleSide}));lt.position.set(-2.225,1.67,.156);g.add(lt);
     g.userData.U=U;return g};
+  // Isolate the selected model at its current camera angle for the water surface.
+  A3.surfacePlate=()=>{
+    const selected=S.act.get(S.sel),bg=sc.background,alpha=R.getClearAlpha();
+    const hidden=[...inst,...Array.from(S.act.values(),a=>a.g)].filter(g=>g.visible&&g!==selected?.g);
+    const plate=document.createElement('canvas');plate.width=cv.width;plate.height=cv.height;
+    try{
+      hidden.forEach(g=>g.visible=false);sc.background=null;R.setClearAlpha(0);
+      R.render(sc,cam);plate.getContext('2d').drawImage(cv,0,0);
+      return plate;
+    }finally{
+      hidden.forEach(g=>g.visible=true);sc.background=bg;R.setClearAlpha(alpha);R.render(sc,cam);
+    }
+  };
   A3.S=S;A3.cam=cam;A3.R=R;
   R.compile(sc,cam);R.compile(sc2,cam);
   $('#cabinet').classList.add('a3','gl');A3.ok=true;
@@ -2482,35 +2496,27 @@ function warmFile(){if(cur||fx)return;const V=$('#file');let P;try{P=renderFile(
     if(n<9)requestAnimationFrame(f);else{V.classList.remove('act','warm');clearPages()}})()}
 /* warmFile 由 openGate() 放行后在空闲时段触发 */
 function clearPages(){$('#file').querySelectorAll('.fpage').forEach(o=>{o._io&&o._io.disconnect();o.remove()})}
-async function openFile(k,org){
+async function openFile(k){
   if(fx)return;
-  /* 慢网下若 3D 展廊还没预热完，最多等 9 秒，避免降级成平铺 */
-  if(window.G3&&!G3.ok&&G3.ready){try{kickG3();await Promise.race([G3.ready,wait(9000)])}catch(e){}}
-  if(window.A3&&A3.ok&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
-    fx=true;busy=true;const C=$('#cabinet'),V=$('#file'),fromCab=cur==='cabinet'&&cab.ext!==null,inFile=cur==='file';
-    if(fromCab&&!A3.S.snapOK)A3.snap();
-    if(!inFile)clearPages();
-    const P=renderFile(k);
-    if(window.G3&&G3.ok&&G3.mode3)G3.prepare(k);
-    if(!inFile)V.classList.add('act','pre');
-    void P.offsetHeight;
-    if(fromCab)C.classList.add('xfa');else C.classList.add('act','xfo');
-    await nf();
-    beep(520,.08,.04);setTimeout(()=>beep(980,.12,.03),150);
-    await A3.cascade(k,{fromCab,onCover:()=>{
-      mountPage(P);beep(1400,.05,.02);
-      if(fromCab){C.classList.add('xfs');cur='file';V.classList.add('on')}
-      else if(!inFile)show('file')}});
-    P._lazy();window.G3&&G3.ok&&G3.hires();
-    C.classList.remove('xfa','xfs','xfo');
-    if(cur!=='cabinet'){C.classList.remove('act','on','exting','detail');$('#dtl').classList.remove('on','out');dt.open=false;dt.busy=false;cab.ext=null;cab.detail=false}
-    fx=false;busy=false;return}
-  const d=DATA[k],X=$('#extract');X.style.setProperty('--ox',(org?org[0]:50)+'%');X.style.setProperty('--oy',(org?org[1]:45)+'%');
-  X.style.setProperty('--acc',d.acc);$('#exK').textContent=`EXTRACTING FILE · NO.${d.no}`;$('#exT').textContent=d.cn;$('#exE').textContent=d.en;$('#exN').textContent=`${pad(d.count)} FILES`;
-  X.classList.remove('out','solid');X.classList.add('on');beep(800,.06);
-  await wait(1000);X.classList.add('solid');await wait(320);
-  if(cur!=='file')clearPages();const P=renderFile(k);mountPage(P);if(cur!=='file')show('file');P._lazy();
-  X.classList.add('out');await wait(820);X.classList.add('reset');X.classList.remove('on','out','solid');void X.offsetWidth;X.classList.remove('reset');
+  fx=busy=true;
+  try{
+    if(window.A3?.ok&&window.G3&&!G3.ok&&G3.ready){kickG3();await Promise.race([G3.ready,wait(9000)]).catch(()=>{})}
+    const C=$('#cabinet'),V=$('#file'),fromCab=cur==='cabinet';
+    if(fromCab&&cab.ext!==null&&window.A3?.ok&&!A3.S.snapOK)A3.snap();
+    if(cur!=='file')clearPages();
+    if(window.G3?.ok&&G3.mode3)G3.prepare(k);
+    beep(520,.08,.04);
+    await tideTransition(fromCab&&cab.ext!==null,k,()=>{
+      V.classList.add('act','on');const P=renderFile(k);
+      if(cur!=='file')show('file');
+      mountPage(P);P._lazy();
+      if(fromCab){
+        C.classList.remove('exting','detail');$('#dtl').classList.remove('on','out');
+        dt.open=dt.busy=cab.detail=false;cab.ext=null;
+      }
+    });
+    if(window.G3?.ok)G3.hires();
+  }finally{fx=busy=false}
 }
 function renderFile(k){
   const d=DATA[k],V=$('#file'),i=ORDER.indexOf(k),prev=ORDER[mod(i-1,NARCH)],next=ORDER[mod(i+1,NARCH)],nd=DATA[next],pd=DATA[prev];
