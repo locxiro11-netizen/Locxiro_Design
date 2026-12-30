@@ -2271,10 +2271,11 @@ function initA3(){
   const damp=(s,tg,rate,dt)=>{const d=s.value-tg,im=s.velocity+rate*d,dc=Math.exp(-rate*dt);s.value=tg+(d+im*dt)*dc;s.velocity=(s.velocity-rate*im*dt)*dc};
   const S={on:false,last:0,t:0,reveal:0,detail:0,clar:0,trackX:{value:0,velocity:0},focus:{value:0,velocity:0},shoulder:{value:ROW,velocity:0},
     pulses:[],idle:0,pg:1,li:0,hov:null,hl:new Map(),act:new Map(),sel:null,rot:0,rx:0,cp:new V(),ca:new V(),first:true,px:null,py:null,hk:''};
-  const field=(r,l)=>{let f=settle(r-S.shoulder.value)*colStr(l,S.focus.value)+idleW(r,l,S.t)*S.idle,p=0;
+  const field=(r,l,base=settle(r-S.shoulder.value)*colStr(l,S.focus.value))=>{let f=base+idleW(r,l,S.t)*S.idle,p=0;
     for(const u of S.pulses)p+=selWave(Math.hypot(r-u.row,(l-u.lane)*2.2),S.t-u.time);return f+Math.max(-.6,Math.min(.6,p))*S.pg};
   const hl=k=>S.hl.get(k)||0,UP=new V(0,1,0),VD0=new V(-Math.sin(59*Math.PI/180)*Math.cos(19*Math.PI/180),Math.sin(19*Math.PI/180),Math.cos(59*Math.PI/180)*Math.cos(19*Math.PI/180)),VD1=new V(-.277,.238,.931).normalize();
-  const dummy=new T.Object3D(),drawn=[],fr=new T.Frustum(),pmx=new T.Matrix4(),sp=new T.Sphere(new V(),3.4),ray=new T.Raycaster(),ndc=new T.Vector2();
+  const dummy=new T.Object3D(),drawn=[],fr=new T.Frustum(),pmx=new T.Matrix4(),bounds=new T.Box3(),ray=new T.Raycaster(),ndc=new T.Vector2();
+  const rowBase=new Float64Array(107); // 53 rows, including half-step tilt samples
   const zOf=r=>(r-15.5)*RSP;
   function size(){R.setSize(innerWidth,innerHeight,false)}addEventListener('resize',size);size();
   function setHover(cell){const k=cell?cell.lane+':'+cell.row:null;if(k===S.hov)return;S.hov=k;
@@ -2328,11 +2329,50 @@ function initA3(){
     if(X){const f=sm2(X.t/.32);sc.fog.near=lerp(sc.fog.near,rd+6,f);sc.fog.far=lerp(sc.fog.far,rd+38,f)}
     /* instances */
     pmx.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);fr.setFromProjectionMatrix(pmx);
-    const lc=Math.round(tx/CS);let n=0;drawn.length=0;
-    if(!(X&&X.sw))for(let L=lc-6;L<=lc+6;L++)for(let r=ROW-18;r<=ROW+34;r++){const k=L+':'+r;if(S.act.has(k))continue;
-      const x=L*CS-tx,y=BASE+field(r,L)+hl(k)-(X?xdrop(r,L,X.t):0),z=zOf(r)+entryZ;sp.center.set(x,y+1.85,z);if(!fr.intersectsSphere(sp))continue;if(n>=NMAX)break;
-      dummy.position.set(x,y,z);dummy.rotation.set((field(r+.5,L)-field(r-.5,L))*.024*(1-detail),0,0);dummy.updateMatrix();inst[0].setMatrixAt(n,dummy.matrix);drawn[n++]={lane:L,row:r}}
-    for(const m of inst)m.count=n;inst[0].instanceMatrix.needsUpdate=true;pick.count=n;pick.boundingSphere=null;
+    const lc=Math.round(tx/CS),matrices=inst[0].instanceMatrix;
+    let n=0;
+    // Both the display geometry and the picking box fit these local bounds.
+    // Visit front rows first so opaque surfaces can reject covered fragments early.
+    if(!(X&&X.sw)) {
+      for(let i=0;i<rowBase.length;i++)rowBase[i]=settle(ROW-18.5+i*.5-S.shoulder.value);
+      for(let laneIndex=lc-6;laneIndex<=lc+6;laneIndex++){
+        const x=laneIndex*CS-tx,strength=colStr(laneIndex,S.focus.value);
+        let previousRow=Infinity,sharedHeight=0;
+        for(let r=ROW+34;r>=ROW-18;r--){
+          const i=(r-ROW+18)*2+1,k=laneIndex+':'+r;
+          if(S.act.has(k))continue;
+          const y=BASE+field(r,laneIndex,rowBase[i]*strength)+hl(k)-(X?xdrop(r,laneIndex,X.t):0);
+          const z=zOf(r)+entryZ;
+          // Reject distant rows before evaluating either tilt sample.
+          bounds.min.set(x-2.51,y-.23,z-.8);
+          bounds.max.set(x+2.51,y+3.94,z+.8);
+          if(!fr.intersectsBox(bounds))continue;
+          const upper=previousRow===r+1?sharedHeight:field(r+.5,laneIndex,rowBase[i+1]*strength);
+          sharedHeight=field(r-.5,laneIndex,rowBase[i-1]*strength);
+          previousRow=r;
+          const tilt=(upper-sharedHeight)*.024*(1-detail);
+          const sine=Math.sin(tilt);
+          const depth=3.7*Math.abs(sine)+.22;
+          bounds.min.set(x-2.501,y-.22*Math.abs(sine)-.001,z-depth);
+          bounds.max.set(x+2.501,y+3.702+.22*Math.abs(sine),z+depth);
+          if(!fr.intersectsBox(bounds))continue;
+          dummy.matrix.makeRotationX(tilt);
+          dummy.matrix.setPosition(x,y,z);
+          inst[0].setMatrixAt(n,dummy.matrix);
+          const cell=drawn[n]||(drawn[n]={});
+          cell.lane=laneIndex;
+          cell.row=r;
+          n++;
+        }
+      }
+    }
+    for(const m of inst)m.count=n;
+    if(n){
+      matrices.updateRange.offset=0; matrices.updateRange.count=n*16;
+      matrices.needsUpdate=true;
+    }
+    pick.count=n;
+    pick.boundingSphere=null;
     sc.updateMatrixWorld();
     /* hover picking (one ray per frame) */
     if(S.px!==null&&!detT&&!busy&&!aidx.on){ray.setFromCamera(ndc.set(S.px/innerWidth*2-1,-(S.py/innerHeight)*2+1),cam);
