@@ -1405,8 +1405,13 @@ clock();setInterval(clock,1000);
 (function loader(){
   /* 首屏只等 5 个必需资源：头像 + 四个档案封面；其余作品图放行后再分批预取 */
   const urls=['assets/photo.webp'];ORDER.forEach(k=>urls.push(F(k,DATA[k].thumbs[0])));
-  let loaded=0,cabinetReady=false;
+  let loaded=0,cabinetGateReady=false;
   const t0=performance.now(),MIN=3200;
+  // Shader warm-up is optional: do not strand the visitor if the GPU never settles.
+  const warmupDeadline=setTimeout(()=>{
+    cabinetGateReady=true;
+    A3.detachPrewarmPreview?.();
+  },5000);
   // Paint the loader before allocating the cabinet renderer and compiling its materials.
   setTimeout(async()=>{
     try{
@@ -1414,7 +1419,7 @@ clock();setInterval(clock,1000);
       initA3();
       if(A3.ok)await A3.prewarm();
     }catch(error){console.warn('Cabinet prewarm',error)}
-    finally{cabinetReady=true}
+    finally{clearTimeout(warmupDeadline);cabinetGateReady=true}
   },850);
   urls.forEach(u=>{const im=new Image();im.onload=im.onerror=()=>loaded++;im.src=u});
   setTimeout(()=>loaded=urls.length,20000);
@@ -1441,7 +1446,7 @@ clock();setInterval(clock,1000);
   let shown=0,lt=performance.now(),lastPaint=-Infinity;
   (function tick(){
     const now=performance.now(),dt=Math.min(.1,(now-lt)/1000);lt=now;
-    const target=Math.min(loaded/urls.length,(now-t0)/MIN,cabinetReady?1:.93)*100;
+    const target=Math.min(loaded/urls.length,(now-t0)/MIN,cabinetGateReady?1:.93)*100;
     shown+=(target-shown)*(1-Math.exp(-dt*12));if(target>=100&&shown>99.4)shown=100;
     const v=Math.floor(shown);
     if((!still||lastPaint<0)){orbit(still?0:(now-t0)*.0015);lastPaint=now}
@@ -1449,7 +1454,7 @@ clock();setInterval(clock,1000);
     fill.parentElement.setAttribute('aria-valuenow',v);
     num.textContent=v+'%';
     const i=Math.floor(shown*urls.length/100);
-    item.textContent=v===100?'档案就绪　/　READY':loaded===urls.length&&!cabinetReady?'准备档案架　/　PREPARING ARCHIVE':i===0?'载入简历　/　PROFILE':'载入档案　/　'+tagOf(ORDER[i-1]);
+    item.textContent=v===100?'档案就绪　/　READY':loaded===urls.length&&!cabinetGateReady?'准备档案架　/　PREPARING ARCHIVE':i===0?'载入简历　/　PROFILE':'载入档案　/　'+tagOf(ORDER[i-1]);
     if(v===100)setTimeout(openGate,320);else motionClock.next(tick);
   })();
 })();
@@ -2522,8 +2527,9 @@ function initA3(){
   };
   A3.prewarm=async()=>{
     const preview=mkActive(cab.n,ROW);
+    A3.detachPrewarmPreview=()=>sc.remove(preview.g);
     try{await R.compileAsync(sc,cam)}
-    finally{dropActive(preview)}
+    finally{dropActive(preview);delete A3.detachPrewarmPreview}
   };
   A3.S=S;A3.cam=cam;A3.R=R;
   $('#cabinet').classList.add('a3','gl');A3.ok=true;
