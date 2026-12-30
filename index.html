@@ -1378,7 +1378,17 @@ clock();setInterval(clock,1000);
 (function loader(){
   /* 首屏只等 5 个必需资源：头像 + 四个档案封面；其余作品图放行后再分批预取 */
   const urls=['assets/photo.webp'];ORDER.forEach(k=>urls.push(F(k,DATA[k].thumbs[0])));
-  let loaded=0;const t0=performance.now(),MIN=2800;
+  let loaded=0,cabinetReady=false;
+  const t0=performance.now(),MIN=3200;
+  // Paint the loader before allocating the cabinet renderer and compiling its materials.
+  setTimeout(async()=>{
+    try{
+      A3.tried=true;
+      initA3();
+      if(A3.ok)await A3.prewarm();
+    }catch(error){console.warn('Cabinet prewarm',error)}
+    finally{cabinetReady=true}
+  },850);
   urls.forEach(u=>{const im=new Image();im.onload=im.onerror=()=>loaded++;im.src=u});
   setTimeout(()=>loaded=urls.length,20000);
   const num=$('#ldNum'),fill=$('#ldFill'),item=$('#ldItem');
@@ -1404,7 +1414,7 @@ clock();setInterval(clock,1000);
   let shown=0,lt=performance.now(),lastPaint=-Infinity;
   (function tick(){
     const now=performance.now(),dt=Math.min(.1,(now-lt)/1000);lt=now;
-    const target=Math.min(loaded/urls.length,Math.min(1,(now-t0)/MIN))*100;
+    const target=Math.min(loaded/urls.length,(now-t0)/MIN,cabinetReady?1:.93)*100;
     shown+=(target-shown)*(1-Math.exp(-dt*12));if(target>=100&&shown>99.4)shown=100;
     const v=Math.floor(shown);
     if(now-lastPaint>32&&(!still||lastPaint<0)){orbit(still?0:(now-t0)*.0015);lastPaint=now}
@@ -1412,15 +1422,13 @@ clock();setInterval(clock,1000);
     fill.parentElement.setAttribute('aria-valuenow',v);
     num.textContent=v+'%';
     const i=Math.floor(shown*urls.length/100);
-    item.textContent=v===100?'档案就绪　/　READY':i===0?'载入简历　/　PROFILE':'载入档案　/　'+tagOf(ORDER[i-1]);
+    item.textContent=v===100?'档案就绪　/　READY':loaded===urls.length&&!cabinetReady?'准备档案架　/　PREPARING ARCHIVE':i===0?'载入简历　/　PROFILE':'载入档案　/　'+tagOf(ORDER[i-1]);
     if(v===100)setTimeout(openGate,320);else requestAnimationFrame(tick);
   })();
 })();
 
 let stopWave=()=>{};
 function openGate(){const L=$('#loader');L.classList.add('out');$('#gate').classList.add('on');stopWave=startWave();
-  /* 放行后才开始后台预热，避免与开屏资源抢带宽 */
-  (window.requestIdleCallback||setTimeout)(()=>{try{warmFile()}catch(e){};try{kickG3()}catch(e){}},{timeout:1200});
   setTimeout(()=>L.remove(),1100);
   setTimeout(()=>{addEventListener('wheel',bootIn,{once:true,passive:true});addEventListener('touchmove',bootIn,{once:true,passive:true})},1500)}
 function startWave(){
@@ -1944,6 +1952,7 @@ function go(d){if(busy||!d||cab.ext!==null||aidx.on)return;cab.n+=d;cab.T=camTar
   scramble($('#ciNoN'),D.no);$('#cselN').textContent=pad(mod(cab.n,NARCH)+1);
   clearTimeout(swT);swT=setTimeout(()=>{ci.classList.remove('sw');cabUI()},520);beep(d>0?1100:800,.05,.03)}
 function onCabinet(){
+  if(!A3.tried){A3.tried=true;initA3()}
   cabSize();buildTex();
   if(fileKey&&archOf(cab.n)!==fileKey){for(const d of RING)if(archOf(cab.n+d)===fileKey){cab.n+=d;break}}
   cab.ext=null;cab.hov=null;cab.Z.clear();cab.et=0;cab.rot=0;cab.detail=false;dt.open=false;dt.busy=false;$('#cabinet').classList.remove('exting','detail');$('#dtl').classList.remove('on','out');$('.cinfo').classList.remove('sw');
@@ -1951,8 +1960,11 @@ function onCabinet(){
   cabUI();if(window.A3&&A3.ok)A3.enter();else if(!cab.run){cab.run=true;requestAnimationFrame(cabFrame)}
 }
 async function extract(){if(busy||cab.ext!==null||aidx.on)return;busy=true;
+  if(!A3.ok&&!GL.tried){GL.tried=true;initGL()}
   cab.ext=cab.n;cab.et=0;cab.rot=0;cab.hov=null;cab.rip=0;window.curHV&&window.curHV(false);if(window.A3&&A3.S)A3.S.snapOK=false;
-  fillDetail(archOf(cab.n));
+  const selected=archOf(cab.n);
+  fillDetail(selected);
+  if(A3.ok)loadGalleryImages(selected);
   $('#cabinet').classList.add('exting');beep(420,.1,.04);setTimeout(()=>beep(900,.14,.03),180);
   await wait(window.A3&&A3.ok?1150:1250);$('#cabinet').classList.add('detail');dt.reset();$('#dtl').classList.add('on');GL.ok&&GL.open();
   await wait(520);cab.detail=true;dt.open=true;busy=false;
@@ -1991,7 +2003,7 @@ const GL={ok:false,v:0,t:0};
   const nr=((ry%360)+360)%360;$('.sf.fr').style.setProperty('--gl',(60+(nr>180?nr-360:nr)*1.6)+'%');
 })();
 /* ---------- REAL 3D ACRYLIC FILE (WebGL / three.js) ---------- */
-(function initGL(){
+function initGL(){
   if(!window.THREE||window.CASSETTE)return;
   try{
     const T=THREE,cv=$('#glcv');
@@ -2115,14 +2127,14 @@ const GL={ok:false,v:0,t:0};
     };
     draw(ORDER[0]);size();R.compile(sc,cam);
   }catch(e){console.warn('WebGL unavailable, CSS fallback',e);GL.ok=false}
-})();
+}
 
 /* ================= CABINET · REAL-TIME 3D CASSETTE ARRAY =================
    Cassette model, materials, lighting, motion curves (spring damping, hover lift,
    settling ridge, selection ripple, extraction lift) and camera framing are adapted from
    RhineLabUI — https://github.com/LBEILC/RhineLabUI — MIT License, Copyright (c) 2026 LBEILC. */
 window.A3={ok:false,ry:0,rx:0};
-(function initA3(){
+function initA3(){
   if(!window.THREE||!window.CASSETTE)return;
   try{
   const T=THREE,V=T.Vector3,cv=document.createElement('canvas');cv.id='a3cv';$('#cabcv').after(cv);
@@ -2425,11 +2437,15 @@ window.A3={ok:false,ry:0,rx:0};
       hidden.forEach(g=>g.visible=true);sc.background=bg;R.setClearAlpha(alpha);R.render(sc,cam);
     }
   };
+  A3.prewarm=async()=>{
+    const preview=mkActive(cab.n,ROW);
+    try{await R.compileAsync(sc,cam)}
+    finally{dropActive(preview)}
+  };
   A3.S=S;A3.cam=cam;A3.R=R;
-  R.compile(sc,cam);R.compile(sc2,cam);
   $('#cabinet').classList.add('a3','gl');A3.ok=true;
   }catch(e){console.warn('3D cabinet unavailable, using 2D field',e);A3.ok=false;const c=$('#a3cv');c&&c.remove();$('#cabinet').classList.remove('a3')}
-})();
+}
 const sw=$('#slabWrap');
 sw.addEventListener('pointerdown',e=>{if(!dt.open)return;dt.drag=true;dt.user=true;dt.sx=e.clientX;dt.sy=e.clientY;dt.vy=0;sw.setPointerCapture(e.pointerId)});
 sw.addEventListener('pointermove',e=>{if(!dt.drag)return;const dx=e.clientX-dt.sx,dy=e.clientY-dt.sy;dt.sx=e.clientX;dt.sy=e.clientY;dt.ry+=dx*.45;dt.rx=Math.max(-28,Math.min(28,dt.rx-dy*.25));dt.vy=dx*.45*.6});
@@ -2487,20 +2503,15 @@ function mountPage(P){const V=$('#file');V.querySelectorAll('.fpage').forEach(o=
   V.classList.remove('pre');P.classList.remove('pre','on');fileKey=P.dataset.k;fsc=P._sc;V.style.setProperty('--acc',DATA[fileKey].acc);window.curP=P;
   if(window.G3&&G3.ok&&G3.mode3){V.classList.add('g3');G3.mount(fileKey,P)}else{V.classList.remove('g3');window.G3&&G3.stop&&G3.stop()}
   requestAnimationFrame(()=>{P.classList.add('on');P._go()})}
-/* one-time GPU warm-up (raster + compositor shaders) while the boot loader is on screen */
-function warmFile(){if(cur||fx)return;const V=$('#file');let P;try{P=renderFile('nba')}catch(e){return}
-  P.classList.remove('pre','lz');const bg=P.querySelector('.fbg');bg.classList.add('has');bg.querySelector('.fbg-i').style.backgroundImage=`url(${F('echo',1)})`;
-  V.classList.add('act','warm');P.classList.add('on');let n=0;
-  (function f(){n++;if(n===3){P._sc.scrollTop=1150;P.querySelectorAll('.rv2').forEach(e=>e.classList.add('in'))}
-    if(n===6)P._sc.scrollTop=P._sc.scrollHeight;
-    if(n<9)requestAnimationFrame(f);else{V.classList.remove('act','warm');clearPages()}})()}
-/* warmFile 由 openGate() 放行后在空闲时段触发 */
 function clearPages(){$('#file').querySelectorAll('.fpage').forEach(o=>{o._io&&o._io.disconnect();o.remove()})}
 async function openFile(k){
   if(fx)return;
   fx=busy=true;
   try{
-    if(window.A3?.ok&&window.G3&&!G3.ok&&G3.ready){kickG3();await Promise.race([G3.ready,wait(9000)]).catch(()=>{})}
+    if(window.A3?.ok&&(G3.mode3||G3.ok)){
+      await loadGalleryImages(k);
+      if(!G3.tried){G3.tried=true;initG3b()}
+    }
     const C=$('#cabinet'),V=$('#file'),fromCab=cur==='cabinet';
     if(fromCab&&cab.ext!==null&&window.A3?.ok&&!A3.S.snapOK)A3.snap();
     if(cur!=='file')clearPages();
@@ -2647,24 +2658,24 @@ function advanceArchive(k){
   if(k==='kaleido')showRain(DATA[next],go);
   else go();
 }
-window.G3={ok:false,on:false,mode3:true,k:null,ready:null};
-let _g3res;G3.ready=new Promise(r=>_g3res=r);
+window.G3={ok:false,on:false,mode3:true,k:null};
 /* 移动端口径：手机/窄屏同样跑 3D 脊柱展廊，只做性能与 HUD 降级，不改视觉语言 */
 window.ISMOB=matchMedia('(max-width:900px),(max-aspect-ratio:1/1)').matches;
 const gsrc=(k,id)=>{const key=DIR[k]+'_'+pad(id);return (window.WB64&&WB64[key])||F(k,id)};
-function initG3(){
-  if(G3.ok||G3.tried||!window.THREE||!window.A3||!A3.ok||!A3.cassette)return;G3.tried=true;
-  /* 作品图按 8 张一批在放行后预取，不再开屏一次性并发 40 张 */
-  const q=[];ORDER.forEach(k=>DATA[k].groups.forEach(g=>g.items.forEach(([id])=>q.push(gsrc(k,id)))));
-  const pre=new Array(q.length);let qi=0;
-  const batch=()=>{const end=Math.min(q.length,qi+12);
-    for(;qi<end;qi++){const src=q[qi];if(G3IMG[src]){pre[qi]=Promise.resolve();continue}
-      const i=new Image();i.decoding='async';i.src=src;G3IMG[src]=i;pre[qi]=i.decode().catch(()=>{})}
-    if(qi<q.length)setTimeout(batch,90);else Promise.all(pre).then(initG3b)};
-  batch()}
-function kickG3(){if(G3.ok||G3.tried)return;try{initG3()}catch(e){console.warn(e)}
-  if(!G3.tried&&(kickG3.n=(kickG3.n||0)+1)<12)setTimeout(kickG3,800)}
-const G3IMG={};
+const G3IMG={}, galleryImages=new Map();
+function loadGalleryImages(k){
+  if(!galleryImages.has(k)){
+    const images=DATA[k].groups.flatMap(group=>group.items.map(([id])=>{
+      const src=gsrc(k,id),image=G3IMG[src]||new Image();
+      G3IMG[src]=image;
+      image.decoding='async';
+      if(!image.src)image.src=src;
+      return image.decode().catch(()=>{});
+    }));
+    galleryImages.set(k,Promise.all(images));
+  }
+  return galleryImages.get(k);
+}
 function initG3b(){
   try{
   const T=THREE,V3=T.Vector3,cv=document.createElement('canvas');cv.id='g3cv';$('#file').prepend(cv);
@@ -2736,8 +2747,8 @@ function initG3b(){
   const IMGC={},LOC={};
   const getImg=src=>IMGC[src]||(IMGC[src]=G3IMG[src]||(()=>{const i=new Image();i.decoding='async';i.src=src;return i})());
   function lowres(src){if(LOC[src])return LOC[src];const im=getImg(src),w0=im.naturalWidth||1600,h0=im.naturalHeight||900,asp=w0/h0;
-    const a=document.createElement('canvas');a.width=640;a.height=Math.round(640/asp);a.getContext('2d').drawImage(im,0,0,a.width,a.height);
-    const b=document.createElement('canvas');b.width=192;b.height=Math.max(8,Math.round(192/asp));const bx=b.getContext('2d');bx.filter='blur(4px) saturate(.82)';bx.drawImage(im,-10,-10,b.width+20,b.height+20);
+    const a=document.createElement('canvas');a.width=640;a.height=Math.round(640/asp);if(im.naturalWidth)a.getContext('2d').drawImage(im,0,0,a.width,a.height);
+    const b=document.createElement('canvas');b.width=192;b.height=Math.max(8,Math.round(192/asp));const bx=b.getContext('2d');bx.filter='blur(4px) saturate(.82)';if(im.naturalWidth)bx.drawImage(im,-10,-10,b.width+20,b.height+20);
     const tA=new T.CanvasTexture(a),tB=new T.CanvasTexture(b);tA.colorSpace=tB.colorSpace=T.SRGBColorSpace;tA.anisotropy=4;
     return LOC[src]={asp,tA,tB,ok:!!im.naturalWidth}}
   const imgVS=`varying vec2 vUv;
@@ -2936,18 +2947,9 @@ function initG3b(){
   G3.snapTo=j=>{const A=S.A;if(!A)return;S.p.value=j;S.p.velocity=0;S.tg=j;S.drag=null;if(A.cards[j])A.cards[j].clar=1;G3.force=true;try{render(performance.now())}finally{G3.force=false}};
   G3.vis=(j,v)=>{const c=S.A&&S.A.cards[j];if(c)c.cg.visible=v};
   G3.S=S;G3.R=R;G3.cam=cam;G3.build=build;
-  /* warm: build every archive and compile its programs while nothing is on screen */
-  const A0=build(ORDER[0]);showA(A0);A0.grp.visible=true;R.compile(sc,cam);G3.prepare(ORDER[0]);S.A=A0;S.p.value=-1;render(performance.now());S.A=null;A0.grp.visible=false;
-  G3.ok=true;_g3res();$('#file').classList.add('g3ok');
-  /* 极慢网络：展廊若在作品页已挂成平铺之后才就绪，自动补挂成 3D，避免观感不一致 */
-  if(cur==='file'&&window.curP&&G3.mode3&&!$('#file').classList.contains('g3')){
-    $('#file').classList.add('g3');try{G3.mount(window.curP.dataset.k,window.curP)}catch(e){console.warn(e)}}
-  const rest=ORDER.slice(1);const nextB=()=>{const k=rest.shift();if(!k)return;try{build(k);G3.prepare(k)}catch(e){console.warn(e)}(window.requestIdleCallback||setTimeout)(nextB,{timeout:600})};
-  (window.requestIdleCallback||setTimeout)(nextB,{timeout:600});
-  }catch(e){console.warn('3D gallery unavailable, list view only',e);G3.ok=false;_g3res();const c=$('#g3cv');c&&c.remove()}
+  G3.ok=true;$('#file').classList.add('g3ok');
+  }catch(e){console.warn('3D gallery unavailable, list view only',e);G3.ok=false;const c=$('#g3cv');c&&c.remove()}
 }
-/* initG3 由 openGate() → kickG3() 在放行后触发；这里只留最终兜底 */
-setTimeout(kickG3,9000);
 
 
 /* ================= THANKS · HEX WALL =================
@@ -3124,7 +3126,6 @@ window.TK={ok:false};
     setTimeout(()=>{V.classList.add('go');setTimeout(()=>{scramble($('#thanks .js-tk1'),'// THANKS FOR');scramble($('#thanks .js-tk2'),'WATCHING ->')},900)},350);
     window.curHV&&window.curHV(false);if(!S.run){S.run=true;requestAnimationFrame(frame)}};
   TK.S=S;TK.U=U;
-  setTimeout(()=>{try{(window.requestIdleCallback||setTimeout)(()=>{build()},{timeout:2000})}catch(e){}},4200);
 })();
 
 /* ================= WORK VIEWER · DARK ROOM + FLUID PARTICLES =================
@@ -3461,7 +3462,6 @@ window.VW={open:false,cover:false,tc:0,dead:false};
   VW.orig=()=>{if(VW.open&&(S.st==='open'||S.st==='opening'))openLB0(S.k,S.i)};
   VW.pre=(k,i)=>{if(!built||VW.open)return;clearTimeout(S.pt);S.pt=setTimeout(()=>{const L=listOf(k);if(L[i])getTex(k,L[i].id)},140)};
   VW.S=S;VW.dbg=()=>({FL,P,R,cam,pcam,panel,room,rtP});
-  setTimeout(()=>{(window.requestIdleCallback||setTimeout)(()=>{try{build()}catch(e){console.warn(e)}},{timeout:3000})},5200);
 })();
 
 /* ================= LIGHTBOX ================= */
