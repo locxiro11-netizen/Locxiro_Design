@@ -39,14 +39,14 @@ function showRain(next, proceed){
   dialog.id='rainScene';
   dialog.setAttribute('aria-label','Chasing Kaleido · 雨中定格');
   dialog.innerHTML=`
-    <canvas></canvas><canvas></canvas><canvas></canvas><canvas></canvas>
+    <canvas></canvas><canvas></canvas><canvas></canvas><canvas></canvas><canvas></canvas>
     <header><span>LTY ARCHIVE <b>■</b> OS</span><span>FILE NO.001　 /　 END</span></header>
     ${mistNote()}
     <footer><button>↑　返回作品</button><button>NEXT FILE　 /　 <span></span>　↓</button></footer>`;
   dialog.querySelector('footer span').textContent=next.cn;
   document.body.append(dialog);
   dialog.showModal();
-  const [glass,clear,writing,rain]=dialog.querySelectorAll('canvas');
+  const [glass,clear,writing,still,rain]=dialog.querySelectorAll('canvas');
   const reduced=matchMedia('(prefers-reduced-motion:reduce)').matches;
   const img=new Image(),ctx=rain.getContext('2d');
   let w,h,drops,frame,last=0;
@@ -99,7 +99,7 @@ function showRain(next, proceed){
     if(!img.naturalWidth)return;
     w=dialog.clientWidth;h=dialog.clientHeight;
     const scale=Math.min(devicePixelRatio,2,2200/Math.max(w,h));
-    for(const layer of [glass,clear,writing,rain]){
+    for(const layer of [glass,clear,writing,still,rain]){
       layer.width=Math.round(w*scale);layer.height=Math.round(h*scale);
       layer.getContext('2d').scale(scale,scale);
     }
@@ -136,7 +136,14 @@ function showRain(next, proceed){
       const r=.55+Math.random()**5*3.6;
       return {x:Math.random()*w,y:Math.random()*h,r,v:r>3.4&&Math.random()<.24?12+Math.random()*66:0};
     });
-    cancelAnimationFrame(frame);draw(performance.now());
+    // Bake stationary condensation once at the same pixel density as the rain.
+    const beads=still.getContext('2d');
+    drops=drops.filter(({x,y,r,v})=>{
+      if(v)return true;
+      beads.drawImage(bead,x-r,y-r,2*r,2.2*r);
+      return false;
+    });
+    motionClock.cancel(frame);draw(performance.now());
   }
   // A shared meniscus texture keeps small stationary beads inexpensive.
   const bead=document.createElement('canvas');
@@ -146,8 +153,7 @@ function showRain(next, proceed){
   b.fillStyle=grad;b.beginPath();b.arc(16,16,15,0,Math.PI*2);b.fill();
   b.fillStyle='white';b.beginPath();b.arc(10,8,3,0,Math.PI*2);b.fill();
   function draw(now){
-    if(!reduced)frame=requestAnimationFrame(draw);
-    if(now-last<32&&last&&!reduced)return;
+    if(!reduced)frame=motionClock.next(draw);
     const dt=Math.min(.08,(now-last)/1000);last=now;
     trace(now);
     ctx.clearRect(0,0,w,h);
@@ -167,7 +173,7 @@ function showRain(next, proceed){
   }
   const events=new AbortController(),options={signal:events.signal,capture:true};
   function leave(forward){
-    events.abort();cancelAnimationFrame(frame);img.onload=null;
+    events.abort();motionClock.cancel(frame);img.onload=null;
     dialog.close();dialog.remove();
     if(forward)proceed();
   }

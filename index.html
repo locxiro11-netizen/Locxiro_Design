@@ -1322,6 +1322,33 @@ body.introing .cur,body.introing .cur-r,body.mv.introing .cur,body.mv.introing .
 <i class="vtag">LTY ARCHIVE OS · v36 · 2026.12.07</i>
 
 <script src="assets/vertebra.js"></script>
+<script>
+// Keep the display phase across refresh rates. Skip missed deadlines without
+// replaying stale frames when the tab resumes or a render takes too long.
+const motionClock=(()=>{
+  const interval=1000/60;
+  let deadline=0, scheduled=false, id=0;
+  const queue=new Map();
+  function paint(now){
+    if(!deadline||now-deadline>100)deadline=now;
+    if(now+1<deadline){requestAnimationFrame(paint);return}
+    deadline+=interval*(1+Math.floor((now+1-deadline)/interval));
+    scheduled=false;
+    const end=id;
+    for(const [key,callback] of queue){
+      if(key>end)break;
+      queue.delete(key);
+      try{callback(now)}catch(error){console.error(error)}
+    }
+  }
+  function next(callback){
+    queue.set(++id,callback);
+    if(!scheduled){scheduled=true;requestAnimationFrame(paint)}
+    return id;
+  }
+  return {next,cancel:key=>queue.delete(key)};
+})();
+</script>
 <script src="assets/tide.js"></script>
 <script src="assets/spine.js"></script>
 <script src="assets/rain.js"></script>
@@ -1361,7 +1388,7 @@ let AU=null,audioOn=false;
 function beep(f=1200,d=.04,v=.03){if(!audioOn)return;try{AU=AU||new (window.AudioContext||window.webkitAudioContext)();const o=AU.createOscillator(),g=AU.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(v,AU.currentTime);g.gain.exponentialRampToValueAtTime(.0001,AU.currentTime+d);o.connect(g).connect(AU.destination);o.start();o.stop(AU.currentTime+d)}catch(e){}}
 const GLY='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&/<>_+=■□';
 function scramble(el,fin){if(!el)return;fin=fin||el.dataset.fin||(el.dataset.fin=el.textContent);el._tk=(el._tk||0)+1;const tk=el._tk;let f=0;const total=fin.length*3+12;
-  const run=()=>{if(el._tk!==tk)return;let o='';for(let i=0;i<fin.length;i++){const c=fin[i];o+=c===' '?' ':(f>i*3+10?c:GLY[(Math.random()*GLY.length)|0])}el.textContent=o;f++;if(f<=total)requestAnimationFrame(run);else el.textContent=fin};run()}
+  const run=()=>{if(el._tk!==tk)return;let o='';for(let i=0;i<fin.length;i++){const c=fin[i];o+=c===' '?' ':(f>i*3+10?c:GLY[(Math.random()*GLY.length)|0])}el.textContent=o;f++;if(f<=total)motionClock.next(run);else el.textContent=fin};run()}
 function typeText(el,txt,sp=45){return new Promise(res=>{let i=0;el.textContent='';const t=setInterval(()=>{el.textContent=txt.slice(0,++i);if(i%2)beep(1800,.02,.015);if(i>=txt.length){clearInterval(t);res()}},sp)})}
 function fit(){document.documentElement.style.setProperty('--s',Math.min(innerWidth/1600,innerHeight/900))}
 fit();addEventListener('resize',fit);
@@ -1417,13 +1444,13 @@ clock();setInterval(clock,1000);
     const target=Math.min(loaded/urls.length,(now-t0)/MIN,cabinetReady?1:.93)*100;
     shown+=(target-shown)*(1-Math.exp(-dt*12));if(target>=100&&shown>99.4)shown=100;
     const v=Math.floor(shown);
-    if(now-lastPaint>32&&(!still||lastPaint<0)){orbit(still?0:(now-t0)*.0015);lastPaint=now}
+    if((!still||lastPaint<0)){orbit(still?0:(now-t0)*.0015);lastPaint=now}
     fill.style.transform='scaleX('+shown/100+')';
     fill.parentElement.setAttribute('aria-valuenow',v);
     num.textContent=v+'%';
     const i=Math.floor(shown*urls.length/100);
     item.textContent=v===100?'档案就绪　/　READY':loaded===urls.length&&!cabinetReady?'准备档案架　/　PREPARING ARCHIVE':i===0?'载入简历　/　PROFILE':'载入档案　/　'+tagOf(ORDER[i-1]);
-    if(v===100)setTimeout(openGate,320);else requestAnimationFrame(tick);
+    if(v===100)setTimeout(openGate,320);else motionClock.next(tick);
   })();
 })();
 
@@ -1449,11 +1476,11 @@ function startWave(){
     for(let i=0;i<9;i++){x.beginPath();const amp=(30+i*13)*dpr*(.55+my*.9),ph=t*(.55+i*.07)+i*.75+mx*2;
       for(let px=0;px<=w;px+=6*dpr){const n=px/w,env=Math.pow(Math.sin(Math.PI*n),2);const y=h*.75+Math.sin(n*5.5+ph)*amp*env+Math.sin(n*14+ph*1.6)*amp*.22*env;px?x.lineTo(px,y):x.moveTo(px,y)}
       x.strokeStyle=i===4?'rgba(121,244,239,.95)':`rgba(184,183,255,${.15+i*.025})`;x.lineWidth=(i===4?1.8:1)*dpr;x.stroke()}
-    if(!motion.matches)frame=requestAnimationFrame(draw);
+    if(!motion.matches)frame=motionClock.next(draw);
   }
-  function reset(){cancelAnimationFrame(frame);last=0;resize();if(!motion.matches)frame=requestAnimationFrame(draw)}
+  function reset(){motionClock.cancel(frame);last=0;resize();if(!motion.matches)frame=motionClock.next(draw)}
   reset();addEventListener('mousemove',mm);addEventListener('resize',resize);motion.addEventListener('change',reset);
-  return()=>{cancelAnimationFrame(frame);removeEventListener('mousemove',mm);removeEventListener('resize',resize);motion.removeEventListener('change',reset)}
+  return()=>{motionClock.cancel(frame);removeEventListener('mousemove',mm);removeEventListener('resize',resize);motion.removeEventListener('change',reset)}
 }
 
 /* ================= INTRO · 3-LAYER TRANSITION ================= */
@@ -1585,7 +1612,7 @@ function introRun(onReveal){
     while(ci<cues.length&&T>=cues[ci][0]){beep(cues[ci][1],.05,.03);ci++}
     if(!rev&&T>=E2-.02){rev=true;onReveal()}
     if(T>=END){cv.remove();document.body.classList.remove('introing');removeEventListener('resize',rs);res();return}
-    draw(T);requestAnimationFrame(fr)})(performance.now())});
+    draw(T);motionClock.next(fr)})(performance.now())});
 }
 /* ================= VIEW SYSTEM ================= */
 let cur=null,busy=false;
@@ -1692,17 +1719,17 @@ function rbStart(){
     }
     x.globalAlpha=1;
     rain.draw(x,dt/1000,t/.36);
-    if(!rbMotion.matches)rbRaf=requestAnimationFrame(draw);
+    if(!rbMotion.matches)rbRaf=motionClock.next(draw);
   }
   c._rs=size;
   addEventListener('resize',size);
   rbMotion.addEventListener('change',onRibbonMotion);
   size();
-  if(!rbMotion.matches)rbRaf=requestAnimationFrame(draw);
+  if(!rbMotion.matches)rbRaf=motionClock.next(draw);
 }
 function onRibbonMotion(){rbStop();rbStart()}
 function rbStop(){
-  rbRun=false;cancelAnimationFrame(rbRaf);
+  rbRun=false;motionClock.cancel(rbRaf);
   const c=$('#rb');
   if(c._rs){removeEventListener('resize',c._rs);c._rs=null}
   rbMotion.removeEventListener('change',onRibbonMotion);
@@ -1881,19 +1908,22 @@ function drawFolder(c,k){
   cab.hits.push({k,polys:[[P(0,0,zl),P(FL,0,zl),P(FL,0,zt2),P(0,0,zt2)],[P(0,FT,zl),P(0,0,zl),P(0,0,zt2),P(0,FT,zt2)]]});
 }
 const io2=v=>{v=Math.max(0,Math.min(1,v));return v<.5?4*v*v*v:1-Math.pow(-2*v+2,3)/2};
-function cabFrame(snap){snap=snap===true;
+function cabFrame(now){
+  const snap=now===true;
+  const seconds=snap?0:cab.lastFrame?Math.min(.05,(now-cab.lastFrame)/1000):1/60;
+  if(!snap)cab.lastFrame=now;
+  const ease=rate=>1-Math.pow(1-rate,seconds*60);
   if(!snap&&cur!=='cabinet'){cab.run=false;return}
-  if(!snap&&cab.detail&&((cab.fr=(cab.fr||0)+1)%3)){requestAnimationFrame(cabFrame);return}
-  const c=cab.ctx;cab.t+=1/60;cab.rip+=1/60;if(cab.ext!==null)cab.et+=1/60;
+  const c=cab.ctx;cab.t+=seconds;cab.rip+=seconds;if(cab.ext!==null)cab.et+=seconds;
   if(!snap&&((cab.tb=(cab.tb||0)+1)%90===0)&&ORDER.some(a=>!TEX[a]||!TEX[a].fr.ok))buildTex();
-  cab.smx+=(mxN-cab.smx)*.05;cab.smy+=(myN-cab.smy)*.05;
+  cab.smx+=(mxN-cab.smx)*ease(.05);cab.smy+=(myN-cab.smy)*ease(.05);
   const RB=TOPC-FHt;
   for(let k=cab.n-3;k<=cab.n+3;k++){let z=cab.Z.has(k)?cab.Z.get(k):HIDB;
     if(cab.ext===k){const e=cab.et;z=e<.16?RB-.22*Math.sin(Math.PI*e/.16):RB+RISE*eo((e-.16)/1.05)}
-    else{let tg=k===cab.n?RB:TOPP-FHt;if(cab.hov===k)tg+=.35;if(cab.ext!==null)tg=HIDB;z+=(tg-z)*(cab.ext!==null?.14:.085)}
+    else{let tg=k===cab.n?RB:TOPP-FHt;if(cab.hov===k)tg+=.35;if(cab.ext!==null)tg=HIDB;z+=(tg-z)*ease(cab.ext!==null?.14:.085)}
     cab.Z.set(k,z)}
   for(const k of [...cab.Z.keys()])if(Math.abs(k-cab.n)>3)cab.Z.delete(k);
-  if(cab.ext!==null){cab.xk=cab.ext;cab.xp=io2(cab.et/1.25)}else cab.xp+=(0-cab.xp)*.07;
+  if(cab.ext!==null){cab.xk=cab.ext;cab.xp=io2(cab.et/1.25)}else cab.xp+=(0-cab.xp)*ease(.07);
   const xp=cab.xp;let lastK=null;
   cab.rot=0;for(const [k,z] of cab.Z)if(z>RB+1.1)lastK=k;
   cab.A[0]+=(cab.T[0]-cab.A[0])*.065;cab.A[1]+=(cab.T[1]-cab.A[1])*.065;cab.A[2]+=(cab.T[2]-cab.A[2])*.12;cab.dist+=(DIST0-cab.dist)*.1;
@@ -1936,7 +1966,7 @@ function cabFrame(snap){snap=snap===true;
     c.save();c.globalCompositeOperation='screen';c.globalAlpha=1-xp;c.fillStyle=halo;c.fillRect(pt[0]-265,pt[1]-265,530,530);c.restore();
   }
   const px=(-cab.A[0]*10).toFixed(1);$('#rl').style.backgroundPosition=`${px}px 100%,${px}px 100%`;
-  if(!snap)requestAnimationFrame(cabFrame);
+  if(!snap)motionClock.next(cabFrame);
 }
 function cabUI(){
   const a=archOf(cab.n),D=DATA[a],nx=DATA[archOf(cab.n+1)];
@@ -1957,7 +1987,7 @@ function onCabinet(){
   if(fileKey&&archOf(cab.n)!==fileKey){for(const d of RING)if(archOf(cab.n+d)===fileKey){cab.n+=d;break}}
   cab.ext=null;cab.hov=null;cab.Z.clear();cab.et=0;cab.rot=0;cab.detail=false;dt.open=false;dt.busy=false;$('#cabinet').classList.remove('exting','detail');$('#dtl').classList.remove('on','out');$('.cinfo').classList.remove('sw');
   cab.T=camTarget(cab.n);cab.A=[cab.T[0]-4,cab.T[1]-1,cab.T[2]+1.5];cab.dist=DIST0+3;cab.rip=-.25;cab.xp=0;cab.xk=undefined;
-  cabUI();if(window.A3&&A3.ok)A3.enter();else if(!cab.run){cab.run=true;requestAnimationFrame(cabFrame)}
+  cabUI();if(window.A3&&A3.ok)A3.enter();else if(!cab.run){cab.run=true;cab.lastFrame=0;motionClock.next(cabFrame)}
 }
 async function extract(){if(busy||cab.ext!==null||aidx.on)return;busy=true;
   if(!A3.ok&&!GL.tried){GL.tried=true;initGL()}
@@ -1991,10 +2021,14 @@ function dTab(n){const a=archOf(cab.ext!==null?cab.ext:cab.n),D=DATA[a],tb=$('#d
 }
 $$('.dp .tabs button').forEach(b=>b.onclick=()=>{dTab(+b.dataset.t);beep(1300,.03,.02)});
 const GL={ok:false,v:0,t:0};
-(function dLoop(){requestAnimationFrame(dLoop);if(!$('#dtl').classList.contains('on')){if(GL.ok&&GL.v){GL.v=0;GL.cv.style.opacity=0}return}dt.t+=1/60;
-  if(!dt.drag){dt.ry+=dt.vy;dt.vy*=.93}
-  if(dt.spin>0){const st=Math.min(dt.spin,5.2);dt.ry+=st;dt.spin-=st}
-  dt.cy+=(dt.ry-dt.cy)*.1;dt.cx+=(dt.rx-dt.cx)*.1;
+(function dLoop(now){
+  motionClock.next(dLoop);
+  const elapsed=dt.lastFrame?Math.min(3,(now-dt.lastFrame)*.06):1;
+  dt.lastFrame=now;
+  if(!$('#dtl').classList.contains('on')){if(GL.ok&&GL.v){GL.v=0;GL.cv.style.opacity=0}return}dt.t+=elapsed/60;
+  if(!dt.drag){const decay=.93**elapsed;dt.ry+=dt.vy*(1-decay)/.07;dt.vy*=decay}
+  if(dt.spin>0){const st=Math.min(dt.spin,5.2*elapsed);dt.ry+=st;dt.spin-=st}
+  const blend=1-.9**elapsed;dt.cy+=(dt.ry-dt.cy)*blend;dt.cx+=(dt.rx-dt.cx)*blend;
   const sw=dt.drag||dt.user||dt.spin>0?0:Math.sin(dt.t*.7)*3.2,sx=dt.drag||dt.user?0:Math.sin(dt.t*.5)*1.4;
   const ry=dt.cy+sw,rx=dt.cx+sx;
   if(A3.ok){A3.ry=(ry+18)*Math.PI/180;A3.rx=(rx-6)*Math.PI/180*.6;return}
@@ -2260,7 +2294,9 @@ function initA3(){
   const NMAX=760,UL={q:{value:0},c:{value:0}};
   const inst=SH.map(n=>{const m=mkMat(LO[n]);if(n==='Frosted_Polymer')frost(m,UL);guideMaterial(m,UL.q);const im=new T.InstancedMesh(G[n].g,m,NMAX);im.frustumCulled=false;im.count=0;sc.add(im);return im});
   inst[0].instanceMatrix.setUsage(T.DynamicDrawUsage);for(let i=1;i<inst.length;i++)inst[i].instanceMatrix=inst[0].instanceMatrix;
-  const pick=new T.InstancedMesh(PB,new T.MeshBasicMaterial(),NMAX);pick.instanceMatrix=inst[0].instanceMatrix;
+  // Test the ray against the local box only for rows under the pointer.
+  PB.computeBoundingBox();
+  const inversePick=new T.Matrix4(),localRay=new T.Ray(),hitPoint=new V();
   /* motion (RhineLabUI) */
   const ROW=12,CS=5.2,RSP=.62,BASE=-4.6,LIFT=4.05;
   const sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*t*(10+t*(-15+6*t))},bell=(x,w)=>Math.exp(-.5*(x/w)**2);
@@ -2274,7 +2310,7 @@ function initA3(){
   const field=(r,l,base=settle(r-S.shoulder.value)*colStr(l,S.focus.value))=>{let f=base+idleW(r,l,S.t)*S.idle,p=0;
     for(const u of S.pulses)p+=selWave(Math.hypot(r-u.row,(l-u.lane)*2.2),S.t-u.time);return f+Math.max(-.6,Math.min(.6,p))*S.pg};
   const hl=k=>S.hl.get(k)||0,UP=new V(0,1,0),VD0=new V(-Math.sin(59*Math.PI/180)*Math.cos(19*Math.PI/180),Math.sin(19*Math.PI/180),Math.cos(59*Math.PI/180)*Math.cos(19*Math.PI/180)),VD1=new V(-.277,.238,.931).normalize();
-  const dummy=new T.Object3D(),drawn=[],fr=new T.Frustum(),pmx=new T.Matrix4(),bounds=new T.Box3(),ray=new T.Raycaster(),ndc=new T.Vector2();
+  const dummy=new T.Object3D(),fr=new T.Frustum(),pmx=new T.Matrix4(),bounds=new T.Box3(),ray=new T.Raycaster(),ndc=new T.Vector2();
   const rowBase=new Float64Array(107); // 53 rows, including half-step tilt samples
   const zOf=r=>(r-15.5)*RSP;
   function size(){R.setSize(innerWidth,innerHeight,false)}addEventListener('resize',size);size();
@@ -2283,7 +2319,7 @@ function initA3(){
     if(t&&t!==S.hk)beep(1500,.025,.02);S.hk=t;window.curHV&&window.curHV(!!t,t);cv.style.cursor=t?'pointer':'default'}
   function frame(now){
     const X=S.xf;
-    if(cur!=='cabinet'&&!X){S.on=false;return}requestAnimationFrame(frame);
+    if(cur!=='cabinet'&&!X){S.on=false;return}motionClock.next(frame);
     const el=S.last?(now-S.last)/1000:.016,dt=Math.min(Math.max(el,0),.05);S.last=now;S.t+=dt;
     if(X&&X.ov){xfStep(Math.min(Math.max(el,0),.034));draw2(X);return}
     const lane=cab.n,detT=cab.ext!==null,sk=lane+':'+ROW;
@@ -2330,7 +2366,9 @@ function initA3(){
     /* instances */
     pmx.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);fr.setFromProjectionMatrix(pmx);
     const lc=Math.round(tx/CS),matrices=inst[0].instanceMatrix;
-    let n=0;
+    const hovering=S.px!==null&&!detT&&!busy&&!aidx.on;
+    if(hovering)ray.setFromCamera(ndc.set(S.px/innerWidth*2-1,-(S.py/innerHeight)*2+1),cam);
+    let n=0,nearest=Infinity,hoverCell=null;
     // Both the display geometry and the picking box fit these local bounds.
     // Visit front rows first so opaque surfaces can reject covered fragments early.
     if(!(X&&X.sw)) {
@@ -2359,9 +2397,14 @@ function initA3(){
           dummy.matrix.makeRotationX(tilt);
           dummy.matrix.setPosition(x,y,z);
           inst[0].setMatrixAt(n,dummy.matrix);
-          const cell=drawn[n]||(drawn[n]={});
-          cell.lane=laneIndex;
-          cell.row=r;
+          if(hovering&&ray.ray.intersectsBox(bounds)){
+            inversePick.copy(dummy.matrix).invert();
+            localRay.copy(ray.ray).applyMatrix4(inversePick);
+            if(localRay.intersectBox(PB.boundingBox,hitPoint)){
+              const distance=localRay.origin.distanceTo(hitPoint);
+              if(distance<nearest){nearest=distance;hoverCell={lane:laneIndex,row:r}}
+            }
+          }
           n++;
         }
       }
@@ -2371,14 +2414,14 @@ function initA3(){
       matrices.updateRange.offset=0; matrices.updateRange.count=n*16;
       matrices.needsUpdate=true;
     }
-    pick.count=n;
-    pick.boundingSphere=null;
-    sc.updateMatrixWorld();
-    /* hover picking (one ray per frame) */
-    if(S.px!==null&&!detT&&!busy&&!aidx.on){ray.setFromCamera(ndc.set(S.px/innerWidth*2-1,-(S.py/innerHeight)*2+1),cam);
-      const hs=ray.intersectObjects([pick,...[...S.act.values()].map(a=>a.pb)],false);
-      let c=null;if(hs[0])c=hs[0].instanceId!==undefined&&hs[0].object===pick?drawn[hs[0].instanceId]:hs[0].object.userData.cell;setHover(c||null)}
-    else if(S.hov!==null)setHover(null);
+    if(hovering){
+      for(const active of S.act.values()){
+        active.pb.updateWorldMatrix(true,false);
+        const hit=ray.intersectObject(active.pb,false)[0];
+        if(hit&&hit.distance<nearest){nearest=hit.distance;hoverCell=active.pb.userData.cell}
+      }
+    }
+    setHover(hoverCell);
     $('#rl').style.backgroundPosition=`${(-tx*17).toFixed(1)}px 100%,${(-tx*17).toFixed(1)}px 100%`;
     if(X)xfStep(Math.min(Math.max(el,0),.034));
     draw2(X);
@@ -2392,7 +2435,7 @@ function initA3(){
   let tsx=0;cv.addEventListener('touchstart',e=>{tsx=e.touches[0].clientX},{passive:true});
   cv.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tsx;if(Math.abs(dx)>40)go(dx<0?1:-1);else if(cab.ext===null&&!busy)extract()});
   A3.enter=()=>{{const pr=Math.min(devicePixelRatio||1,1.5);if(R.getPixelRatio()!==pr)R.setPixelRatio(pr)}sc.background=BG;R.setClearColor(BG,1);S.xf=null;for(const m of cInst)m.count=0;cLbl.count=0;glow.intensity=0;for(const a of S.act.values())dropActive(a);S.act.clear();S.hl.clear();S.sel=null;S.hov=null;S.pulses=[];S.reveal=0;S.detail=0;S.clar=0;S.rot=0;S.rx=0;S.first=true;S.li=S.t;
-    S.trackX.value=cab.n*CS;S.trackX.velocity=0;S.focus.value=cab.n;S.focus.velocity=0;size();if(!S.on){S.on=true;S.last=0;requestAnimationFrame(frame)}};
+    S.trackX.value=cab.n*CS;S.trackX.velocity=0;S.focus.value=cab.n;S.focus.velocity=0;size();if(!S.on){S.on=true;S.last=0;motionClock.next(frame)}};
   /* ---------- VIEW WORKS · cassette cascade (55 frames) ---------- */
   S.mp0=new V();
   const sc2=new T.Scene();sc2.fog=sc.fog;sc2.environment=sc.environment;
@@ -2451,7 +2494,7 @@ function initA3(){
     else Dd=S.cp.distanceTo(S.ca)||72;
     if(R.getPixelRatio()>1){R.setPixelRatio(1);size();if(!ov)R.render(sc,cam)}
     S.xf={t:0,dur:1.45,tc:.47,ov,D:Dd,P:plan(Dd),gi:95,sw:false,onCover:o.onCover,res};
-    if(!S.on){S.on=true;S.last=0;requestAnimationFrame(frame)}
+    if(!S.on){S.on=true;S.last=0;motionClock.next(frame)}
   });
   /* background plate for the works page: small, taken while the detail view is at rest */
   A3.snap=()=>{const a=S.act.get(S.sel);if(!a||S.xf)return;try{a.g.visible=false;R.render(sc,cam);
@@ -2863,7 +2906,7 @@ function initG3b(){
   function setHover(j){if(j===S.hov)return;S.hov=j;const A=S.A;const t=j===null?'':j===-1?'GO':j===S.a?'VIEW':'GO';window.curHV&&window.curHV(!!t,t);cv.style.cursor=t?'pointer':'default';if(t)beep(1500,.02,.015)}
   function frame(now){
     if(!S.run)return;if(cur!=='file'||!$('#file').classList.contains('g3')){S.run=false;G3.on=false;return}
-    requestAnimationFrame(frame);render(now)}
+    motionClock.next(frame);render(now)}
   function render(now){
     const el=S.last?(now-S.last)/1000:.016,dt=Math.min(Math.max(el,0),.05);S.last=now;S.t+=dt;
     if(lb.classList.contains('on')||document.getElementById('rainScene')||(window.VW&&VW.open&&VW.cover&&!G3.force))return;
@@ -2970,7 +3013,7 @@ function initG3b(){
   G3.mount=(k,P)=>{const A=build(k);if(S.A&&S.A!==A)S.A.cards.forEach(c=>{if(c.full){c.full.dispose&&c.full.dispose();c.full=null;c.img.material.uniforms.tA.value=c.L.tA}});
     P.style.setProperty('--project',A.D.acc);S.A=A;S.P=P;G3.k=k;bindEl(P);showA(A);S.p.value=-1;S.p.velocity=0;S.tg=-1;S.a=null;S.ov=0;S.hov=undefined;window.curHV&&window.curHV(false);S.first=true;A.cards.forEach(c=>{c.clar=0;c.gl=0;c.hv=0});
     if(S.el.mode)S.el.mode.textContent='GRID VIEW';P.querySelectorAll('.js-mode b').forEach(b=>b.textContent='▦');
-    G3.on=true;size();render(performance.now());if(!S.run){S.run=true;S.last=0;requestAnimationFrame(frame)}if(!fx)G3.hires()};
+    G3.on=true;size();render(performance.now());if(!S.run){S.run=true;S.last=0;motionClock.next(frame)}if(!fx)G3.hires()};
   /* 手机端不换原图：lowres 的 640px 板片在手机屏上已经够清晰，避免 40 张原图把显存吃满 */
   G3.hires=()=>{if(!window.ISMOB)S.hq=true};
   G3.stop=()=>{S.run=false;G3.on=false};
@@ -3144,7 +3187,7 @@ window.TK={ok:false};
   const eio=t=>{t=Math.max(0,Math.min(1,t));return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2};
   function setImg(slot,o){if(!o||!o.t)return false;U[slot].value=o.t;U[slot+'a'].value=o.t.userData.a;return true}
   function frame(now){
-    if(cur!=='thanks'){S.run=false;return}requestAnimationFrame(frame);
+    if(cur!=='thanks'){S.run=false;return}motionClock.next(frame);
     const el=S.last?(now-S.last)/1000:.016,dt=Math.min(Math.max(el,0),.05);S.last=now;S.t+=dt;const t=S.t,te=t-S.t0;
     /* intro: descend through the surface, then assemble */
     const desc=eio(te/1.7);BGU.uS.value=.04+.84*desc;U.uIn.value=Math.min(1,Math.max(0,(te-.45)/2.1));BU.uIn.value=desc;
@@ -3164,7 +3207,7 @@ window.TK={ok:false};
   TK.enter=()=>{if(!build())return;size();S.t0=S.t;S.last=0;S.ma=0;S.has=false;S.fl=false;S.nx=1;U.uF.value=0;U.uIn.value=0;
     const V=$('#thanks');V.classList.remove('go');
     setTimeout(()=>{V.classList.add('go');setTimeout(()=>{scramble($('#thanks .js-tk1'),'// THANKS FOR');scramble($('#thanks .js-tk2'),'WATCHING ->')},900)},350);
-    window.curHV&&window.curHV(false);if(!S.run){S.run=true;requestAnimationFrame(frame)}};
+    window.curHV&&window.curHV(false);if(!S.run){S.run=true;motionClock.next(frame)}};
   TK.S=S;TK.U=U;
 })();
 
@@ -3185,7 +3228,7 @@ window.VW={open:false,cover:false,tc:0,dead:false};
 (function(){
   let built=false,T,R,cv,cam,pcam,qCam,Q,qm,scn,room,panel,pts,NMAP,NP=0;
   const FL={},P={};let rtP,rtM=[null,null],mi=0;
-  const S={st:'closed',a:0,k:null,i:0,L:null,r0:null,rT:null,rC:null,tex:{},mixT:0,swap:false,mx:-1,my:-1,pmx:-1,pmy:-1,last:0,t:0,run:false,smx:0,smy:0,pc:null,hid:null,hud:false,reset:true,splats:[],q:0,fq:[],qn:0};
+  const S={st:'closed',a:0,k:null,i:0,L:null,r0:null,rT:null,rC:null,tex:{},mixT:0,swap:false,mx:-1,my:-1,pmx:-1,pmy:-1,last:0,t:0,run:false,smx:0,smy:0,pc:null,hid:null,hud:false,reset:true,splats:[]};
   const FOV=30,TN=Math.tan(FOV*Math.PI/360),D0=2.5/TN,CZ=D0+1,ZP=2.0,PCZ=22,PW=ISMOB?256:512,PH=ISMOB?256:512;
   const eio=t=>{t=Math.max(0,Math.min(1,t));return t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2},sm=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)},lerp=(a,b,k)=>a+(b-a)*k;
   const lr=(a,b,k)=>({x:lerp(a.x,b.x,k),y:lerp(a.y,b.y,k),w:lerp(a.w,b.w,k),h:lerp(a.h,b.h,k)});
@@ -3454,16 +3497,12 @@ window.VW={open:false,cover:false,tc:0,dead:false};
       if(S.mixT>=1){pu.tA.value=pu.tB.value;pu.uMix.value=0;pm.tA.value=pm.tB.value;pm.uMix.value=0;S.swap=false}}
     R.setRenderTarget(rtM[mi]);R.setClearColor(0,fade*.82);R.clear();R.render(scn,cam);
     FL.cp.uniforms.tM.value=rtM[mi].texture;FL.cp.uniforms.uRGB.value=(S.st==='open'||S.st==='warm')?0:Math.sin(Math.PI*e)*1.5;run(FL.cp,null);mi=1-mi}
-  /* adaptive density: halve the drawn particles (max twice) if the open view can't hold ~48fps */
-  function adapt(el){if(S.qn>=2||S.st!=='open')return;S.fq.push(el);if(S.fq.length<50)return;
-    const a=S.fq.slice().sort((x,y)=>x-y),med=a[a.length>>1];S.fq.length=0;
-    if(med>.021&&S.q<2){S.q++;S.qn++;pts.geometry.setDrawRange(0,NP>>S.q)}else S.qn=2}
-  function frame(now){if(!S.run)return;requestAnimationFrame(frame);
+  function frame(now){if(!S.run)return;motionClock.next(frame);
     const el=S.last?(now-S.last)/1000:.016,dt=Math.min(Math.max(el,.001),.05);S.last=now;S.t+=dt;
     if(lb.classList.contains('on'))return;
     if(S.st==='opening'){S.a=Math.min(1,S.a+dt/1.5);if(S.a>.52&&!S.hud){S.hud=true;$('#vw').classList.add('hud')}if(S.a>=1)S.st='open'}
     else if(S.st==='closing'){S.a=Math.max(0,S.a-dt/1.1);if(S.a<=0){finish();return}}
-    step(dt,false);adapt(el)}
+    step(dt,false)}
   function hud(){const D=DATA[S.k],it=S.L[S.i],n=S.L.length,q=c=>$('#vw '+c);
     q('.js-vn').textContent=pad(S.i+1);q('.js-vt').textContent=pad(n);q('.js-vg').textContent=it.g.cn;
     q('.js-vce').textContent=it.g.en;scramble(q('.js-vc'),it.cap);
@@ -3487,10 +3526,10 @@ window.VW={open:false,cover:false,tc:0,dead:false};
     await Promise.race([o.p,wait(700)]);
     if(!o.ok){VW.open=false;S.st='closed';return false}
     setImg(o,true);S.swap=false;
-    S.rT=fit(o.a);S.r0=r0||shrink(S.rT);S.rC=Object.assign({},S.r0);S.a=0;S.hud=false;S.pc=null;S.mx=S.my=S.pmx=S.pmy=-1;S.smx=S.smy=0;S.reset=true;FL.clear=true;S.fq.length=0;
+    S.rT=fit(o.a);S.r0=r0||shrink(S.rT);S.rC=Object.assign({},S.r0);S.a=0;S.hud=false;S.pc=null;S.mx=S.my=S.pmx=S.pmy=-1;S.smx=S.smy=0;S.reset=true;FL.clear=true;
     hud();const V=$('#vw');V.style.setProperty('--acc',DATA[k].acc);V.classList.remove('hud');V.classList.add('on');
     hideSrc(k,S.i);window.curHV&&window.curHV(false);beep(1100,.04);setTimeout(()=>beep(1500,.05,.02),260);
-    S.st='opening';if(!S.run){S.run=true;S.last=0;requestAnimationFrame(frame)}preload(k,S.i);return true};
+    S.st='opening';if(!S.run){S.run=true;S.last=0;motionClock.next(frame)}preload(k,S.i);return true};
   VW.close=()=>{if(!VW.open||S.st==='closing'||S.st==='wait'||S.st==='closed')return;
     if(S.swap){const pu=panel.material.uniforms;pu.tA.value=pu.tB.value;pu.uMix.value=0;P.mat.uniforms.tA.value=pu.tB.value;P.mat.uniforms.uMix.value=0;S.swap=false}
     if(S.st==='open'){S.rT=Object.assign({},S.rC);S.a=1}
@@ -3547,7 +3586,11 @@ addEventListener('keydown',e=>{
 (function(){if(matchMedia('(hover:none)').matches)return;
   const d=$('.cur'),r=$('.cur-r');let x=innerWidth/2,y=innerHeight/2,rx=x,ry=y;
   addEventListener('mousemove',e=>{document.body.classList.add('mv');x=e.clientX;y=e.clientY;d.style.transform=`translate(${x}px,${y}px)`});
-  (function loop(){rx+=(x-rx)*.18;ry+=(y-ry)*.18;r.style.transform=`translate(${rx}px,${ry}px)`;requestAnimationFrame(loop)})();
+  let lastMoveFrame=0;
+  (function loop(now){
+    const blend=lastMoveFrame?1-.82**((now-lastMoveFrame)*.06):.18;
+    lastMoveFrame=now;
+    rx+=(x-rx)*blend;ry+=(y-ry)*blend;r.style.transform=`translate(${rx}px,${ry}px)`;motionClock.next(loop)})();
   window.curHV=(on,t)=>{r.classList.toggle('hv',on);r.dataset.t=on?t:''};
   addEventListener('mouseover',e=>{if(e.target.id==='vwcv'){r.classList.remove('hv');r.dataset.t='';return}if(e.target.id==='cabcv'||e.target.id==='a3cv'||e.target.id==='g3cv'||e.target.id==='tkcv')return;const s=e.target.closest('.shot,.slv'),au=e.target.closest('#auth,#curCard'),sl=e.target.closest('#slabWrap'),a=e.target.closest('a,button,[data-go],.am-r');
     r.classList.toggle('hv',!!(s||au||a||sl));r.dataset.t=s?'VIEW':au?'KEY':sl?'DRAG':a?'GO':''});
