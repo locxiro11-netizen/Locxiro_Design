@@ -1079,8 +1079,23 @@ body.introing .cur,body.introing .cur-r,body.mv.introing .cur,body.mv.introing .
 .lb-hint{position:absolute;left:0;right:0;bottom:calc(84px + env(safe-area-inset-bottom,0px));text-align:center;font:600 9.5px var(--f-h);letter-spacing:.14em;color:#8C8A85;display:none}
 </style>
 <link rel="stylesheet" href="assets/spine.css">
+<style>
+#saveWorks{margin:auto;width:min(410px,92vw);padding:24px;border:1px solid #b9e4ff55;border-radius:14px;color:#eef6ff;background:#101926f5;box-shadow:0 22px 80px #0007;font:600 16px var(--f-cn);cursor:auto}
+#saveWorks::backdrop{background:#04091388;backdrop-filter:blur(9px)}
+#saveWorks header,#saveWorks a{display:flex;align-items:center;justify-content:space-between}
+#saveWorks button{width:36px;height:36px;font-size:24px;color:inherit;cursor:pointer}
+#saveWorks a{margin-top:12px;padding:17px 14px;border:1px solid #c2e2ff38;background:#a8d0ff0c;color:inherit;border-radius:6px;font-size:14px;cursor:pointer;text-decoration:none}
+#saveWorks a:hover,#saveWorks a:focus-visible{border-color:#8ce7ea;background:#82e3ef18}
+#saveWorks small{color:#9be8ec;letter-spacing:.09em;font:12px monospace}
+</style>
 </head>
 <body>
+<dialog id="saveWorks" aria-labelledby="saveTitle">
+  <header><strong id="saveTitle">下载作品集</strong><button type="button" aria-label="关闭">×</button></header>
+  <a href="downloads/Locxiro_Design.html" download="Locxiro_Design.html">离线互动版<small>HTML ↓</small></a>
+  <a href="downloads/游戏ui设计师_刘天翼作品合集_2026.pdf" download="游戏ui设计师_刘天翼作品合集_2026.pdf">作品合集 · 2026<small>PDF ↓</small></a>
+  <div role="status"></div>
+</dialog>
 
 <!-- ================= LOADER ================= -->
 <div id="loader">
@@ -1191,7 +1206,7 @@ body.introing .cur,body.introing .cur-r,body.mv.introing .cur,body.mv.introing .
       <div class="abs auth-hint ai" style="--d:1.4s">PRESS ENTER</div>
     </div>
 
-    <div class="abs botr ai" style="--d:1s"><button id="reboot">REBOOT</button><button id="toCab">ARCHIVE</button><a href="tel:13262651128">CONTACT</a><button id="audioBtn">AUDIO OFF</button><span class="pw">POWERED BY <b>LTY ARCHIVE</b></span></div>
+    <div class="abs botr ai" style="--d:1s"><button id="reboot">REBOOT</button><button id="toCab">ARCHIVE</button><a href="tel:13262651128">CONTACT</a><button type="button" data-download-portfolio>下载作品集 ↓</button><button id="audioBtn">AUDIO OFF</button><span class="pw">POWERED BY <b>LTY ARCHIVE</b></span></div>
     <div class="abs subt"><p id="subt"></p><span>LIU TIANYI'S ARCHIVE IS SEALED. PRESENT YOUR AUTHORIZATION KEY.</span></div>
   </div>
   <div class="rotate-tip">建议横屏或在电脑上浏览</div>
@@ -1278,7 +1293,7 @@ body.introing .cur,body.introing .cur-r,body.mv.introing .cur,body.mv.introing .
     <div class="abs tk-r tk-i" id="tkR" style="--d:1.4s">FOUR ARCHIVES. 40 FILES.<br>A JOURNEY THROUGH INTERFACES —<br>THANK YOU FOR YOUR TIME.</div>
     <p class="abs tk-th tk-i" style="--d:1.7s"><i></i>感谢您的观看 · 期待与您共事<i></i></p>
     <div class="abs tk-ct tk-i" style="--d:1.85s"><div>OPERATOR<b>刘天翼 · LIU TIANYI</b></div><div>ROLE<b>高级游戏UI设计师</b></div><div class="pe">CONTACT<b><a href="tel:13262651128">TEL 132 6265 1128</a></b></div></div>
-    <div class="abs tk-b tk-i" style="--d:2.1s"><button class="pe hot" data-tk="replay"><i></i>REPLAY<span>重新浏览</span></button><button class="pe" data-tk="cab">▦ ARCHIVE<span>档案柜</span></button><button class="pe" data-tk="cover">RESUME ↗<span>返回简历</span></button></div>
+    <div class="abs tk-b tk-i" style="--d:2.1s"><button class="pe hot" data-tk="replay"><i></i>REPLAY<span>重新浏览</span></button><button class="pe" data-tk="cab">▦ ARCHIVE<span>档案柜</span></button><button class="pe" data-tk="cover">RESUME ↗<span>返回简历</span></button><button type="button" class="pe" data-download-portfolio>DOWNLOAD ↓<span>下载作品集</span></button></div>
     <div class="abs cfl">SESSION COMPLETE</div>
     <div class="abs cfm">移动鼠标 搅动水面 &nbsp; / &nbsp; 点击 激起涟漪 &nbsp; / &nbsp; R 重新浏览 &nbsp; / &nbsp; ESC 返回档案柜</div>
     <div class="abs cfr">LIU TIANYI &nbsp; / &nbsp; <span class="js-clock">--:--:--</span> &nbsp; / &nbsp; THANKS FOR WATCHING</div>
@@ -2025,6 +2040,62 @@ function dTab(n){const a=archOf(cab.ext!==null?cab.ext:cab.n),D=DATA[a],tb=$('#d
   tb.innerHTML=`<div class="fade">${h}</div>`;
 }
 $$('.dp .tabs button').forEach(b=>b.onclick=()=>{dTab(+b.dataset.t);beep(1300,.03,.02)});
+function setupDownloads(){
+  const dialog=document.getElementById('saveWorks');
+  const status=dialog.querySelector('[role="status"]');
+  document.querySelectorAll('[data-download-portfolio]').forEach(button=>{
+    button.setAttribute('aria-haspopup','dialog');
+    button.onclick=()=>dialog.showModal();
+  });
+  dialog.querySelector('button').onclick=()=>dialog.close();
+  dialog.addEventListener('keydown',event=>event.stopPropagation());
+  dialog.addEventListener('click',event=>{
+    if(event.target===dialog&& !dialog.matches(':hover'))dialog.close();
+  });
+  const source=document.getElementById('portfolio-source');
+  const pdf=document.getElementById('portfolio-pdf');
+  if(!source||!pdf)return;
+  const decode=element=>{
+    const data=element.textContent;
+    if(Uint8Array.fromBase64)return Uint8Array.fromBase64(data);
+    const binary=atob(data),bytes=new Uint8Array(binary.length);
+    for(let i=0;i<bytes.length;i++)bytes[i]=binary.charCodeAt(i);
+    return bytes;
+  };
+  let busy=false;
+  for(const link of dialog.querySelectorAll('a')){
+    link.onclick=async event=>{
+      event.preventDefault();
+      if(busy)return;
+      busy=true;
+      status.textContent='正在准备文件…';
+      try{
+        let file;
+        if(link.download.endsWith('.pdf')){
+          file=new Blob([decode(pdf)],{type:'application/pdf'});
+        }else{
+          // Restore both embedded resources without nesting another copy of the PDF.
+          const stream=new Blob([decode(source)]).stream().pipeThrough(new DecompressionStream('gzip'));
+          const html=await new Response(stream).text();
+          const split=html.indexOf('</head>');
+          file=new Blob([html.slice(0,split),source.outerHTML,pdf.outerHTML,html.slice(split)],{type:'text/html;charset=utf-8'});
+        }
+        const save=document.createElement('a');
+        save.href=URL.createObjectURL(file);
+        save.download=link.download;
+        dialog.append(save);
+        save.click();
+        save.remove();
+        setTimeout(()=>URL.revokeObjectURL(save.href),60000);
+        status.textContent='';
+      }catch(error){
+        status.textContent='下载失败，请使用最新版浏览器重试。';
+        console.error(error);
+      }finally{busy=false}
+    };
+  }
+}
+setupDownloads();
 const GL={ok:false,v:0,t:0};
 (function dLoop(now){
   motionClock.next(dLoop);
