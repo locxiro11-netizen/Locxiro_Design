@@ -727,7 +727,7 @@ body.introing #shutter i:nth-child(even){background:#12355b}
 .fmob{display:none}
 /* ---- MOBILE EDITION · 手机专版：单列大图 + 可读字号 ---- */
 @media (max-width:900px),(max-aspect-ratio:1/1){
-  #file .fst{display:none}
+  #file .fst,#file .gov{display:none}
   .fsc{-webkit-mask-image:none;mask-image:none;-webkit-overflow-scrolling:touch}
   .fcol{zoom:1;width:100%;max-width:100%;margin:0;padding:0 16px calc(56px + env(safe-area-inset-bottom,0px))}
   /* sticky 档案抬头 */
@@ -2792,7 +2792,9 @@ function renderFile(k){
     else{const h=t.querySelector('h2');h&&scramble(h,h.textContent)}}),{root:sc,threshold:.12,rootMargin:'0px 0px -4% 0px'});
   P._io=io;P.querySelectorAll('.rv2').forEach(el=>io.observe(el));
   const bgi=P.querySelector('.fbg-i');let lastOn=-1;
-  const onScroll=()=>{const m=sc.scrollHeight-sc.clientHeight,p=m>0?sc.scrollTop/m:0;pgB.style.width=(p*100)+'%';pgN.textContent=String(Math.round(p*100)).padStart(3,'0');
+  const onScroll=()=>{
+    if(V.classList.contains("g3"))return;
+    const m=sc.scrollHeight-sc.clientHeight,p=m>0?sc.scrollTop/m:0;pgB.style.width=(p*100)+'%';pgN.textContent=String(Math.round(p*100)).padStart(3,'0');
     bgi.style.transform=`translateY(${(-p*44).toFixed(1)}px) scale(1.05)`;
     let on=-1;secEls.forEach((x,si)=>{if(x.getBoundingClientRect().top<innerHeight*.5)on=si});
     if(on!==lastOn){lastOn=on;rail.forEach((l,li)=>l.classList.toggle('on',li===on));spines.forEach((l,li)=>l.classList.toggle('on',li===on))}};
@@ -2820,7 +2822,15 @@ function advanceArchive(k){
 }
 window.G3={ok:false,on:false,mode3:true,k:null};
 /* 移动端口径：手机/窄屏同样跑 3D 脊柱展廊，只做性能与 HUD 降级，不改视觉语言 */
-window.ISMOB=matchMedia('(max-width:900px),(max-aspect-ratio:1/1)').matches;
+const galleryLayout=matchMedia('(max-width:900px),(max-aspect-ratio:1/1)');
+window.ISMOB=galleryLayout.matches;
+function syncGalleryLayout(){
+  if(window.ISMOB===galleryLayout.matches)return;
+  window.ISMOB=galleryLayout.matches;
+  G3.refreshLayout?.();
+}
+galleryLayout.addEventListener('change',syncGalleryLayout);
+window.addEventListener('resize',syncGalleryLayout);
 const gsrc=(k,id)=>{const key=DIR[k]+'_'+pad(id);return (window.WB64&&WB64[key])||F(k,id)};
 const G3IMG={}, galleryImages=new Map();
 function loadGalleryImages(k){
@@ -2966,12 +2976,18 @@ function initG3b(){
     spine.reset(A.D.acc);
   }
   /* 移动端优先取挂在视口上的 .ghud-m 副本，桌面仍用 1600×900 画布内的元素 */
-  function bindEl(P){const MOB=!!window.ISMOB;
+  function bindEl(P){const MOB=galleryLayout.matches;
     const q=c=>{const m=MOB?P.querySelector('.ghud-m '+c):null;return m||P.querySelector(c)};
     const qa=c=>{const m=MOB?[...P.querySelectorAll('.ghud-m '+c)]:[];return m.length?m:[...P.querySelectorAll(c)]};
     S.el={intro:q('.gintro'),tt:q('.js-tt'),tk:q('.js-tk'),te:q('.js-te'),title:q('.gtitle'),cap:q('.gcap'),cn:q('.js-cn'),cc:q('.js-cc'),cg:q('.js-cg'),
     gn:q('.js-gn'),gg:q('.js-gg'),ge:q('.js-ge'),ticks:qa('.gr-t'),rail:qa('.frail li'),pg:q('.js-pg'),pn:q('.js-pn'),next:q('.gnext'),ovb:q('.js-gov'),mode:q('.js-mode span')}}
-  function onActive(a){const A=S.A,E=S.el;if(!A||!E.ticks)return;
+  // Switching viewport layouts replaces the visible HUD even if the artwork stays put.
+  G3.refreshLayout=()=>{
+    if(!G3.on||!S.P)return;
+    bindEl(S.P);
+    if(S.a!==null)onActive(S.a,true);
+  };
+  function onActive(a,layoutOnly=false){const A=S.A,E=S.el;if(!A||!E.ticks)return;
     S.P.classList.toggle('intro-scene',a<0);
     E.intro&&E.intro.classList.toggle('off',a>=0);E.next&&E.next.classList.toggle('on',a===A.n-1);
     const j=Math.max(0,a),it=A.items[j];
@@ -2979,7 +2995,8 @@ function initG3b(){
     if(E.gn)E.gn.textContent=a<0?'00':pad(a+1);if(E.gg)E.gg.textContent=it.g.cn;if(E.ge)E.ge.textContent=it.g.en;
     const pr=a<0?0:(a+1)/A.n;if(E.pg)E.pg.style.width=(pr*100)+'%';if(E.pn)E.pn.textContent=String(Math.round(pr*100)).padStart(3,'0');
     if(a>=0){E.tk.textContent=`NO.${A.D.no} — ${pad(a+1)} / ${pad(A.n)}`;E.te.textContent=`${it.g.cn} · ${it.g.en}`;E.tt.textContent=it.cap;
-      E.cn.textContent=pad(a+1);E.cc.textContent=it.cap;E.cg.textContent=`${it.g.cn} · ${it.g.en}`;A.cards[a].gl=1;beep(1250,.03,.02);window.VW&&VW.pre&&VW.pre(A.k,a)}}
+      E.cn.textContent=pad(a+1);E.cc.textContent=it.cap;E.cg.textContent=`${it.g.cn} · ${it.g.en}`;if(layoutOnly)return;
+      A.cards[a].gl=1;beep(1250,.03,.02);window.VW&&VW.pre&&VW.pre(A.k,a)}}
   function setHover(j){if(j===S.hov)return;S.hov=j;const A=S.A;const t=j===null?'':j===-1?'GO':j===S.a?'VIEW':'GO';window.curHV&&window.curHV(!!t,t);cv.style.cursor=t?'pointer':'default';if(t)beep(1500,.02,.015)}
   function frame(now){
     if(!S.run)return;if(cur!=='file'||!$('#file').classList.contains('g3')){S.run=false;G3.on=false;return}
